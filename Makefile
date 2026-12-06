@@ -1,36 +1,55 @@
+PROVIDER="podman"
+MANAGER="pnpm"
+PYTHON_CMD="python3"
+MANAGER_VERSION="--global"
+
 .PHONY: install db db-down api web mobile build check migrate status test
 
+#  https://gist.github.com/LiamPerson/e9450ca0c7a2793fbd48c4b575fa79bc
+
+
+install_pnpm:
+	curl -fsSL https://get.pnpm.io/install.sh | ENV="$HOME/.shrc" SHELL="$(which sh)" sh -
+	$(MANAGER) env use $(MANAGER_VERSION) latest
+
+	# rebadge that part below for generic var tmp without using user space 
+	# export PNPM_HOME='/home/$HOME/.local/share/pnpm'
+	# export PATH="$PNPM_HOME/bin:$PATH"
+	#rebuilds the package 
+	$(MANAGER) approve-builds
+
+
 install:
-	pnpm install --frozen-lockfile
-	pnpm db:generate
-	python3 scripts/generate-audio.py
+	$(MANAGER) install --frozen-lockfile
+	$(MANAGER) db:generate
+	$(PYTHON_CMD) scripts/generate-audio.py
 
 db:
-	docker compose up -d db
+	$(PROVIDER) compose up -d db
 
 db-down:
-	docker compose down
+	$(PROVIDER) compose down
 
 api:
-	pnpm dev:api
+	$(MANAGER) dev:api
 
 web:
-	pnpm dev:web
+	$(MANAGER) dev:web
 
 mobile:
-	pnpm dev:mobile
+	$(MANAGER) dev:mobile
 
 migrate:
-	pnpm db:migrate
+	$(MANAGER) db:migrate
 
 status:
-	pnpm db:status
+	$(MANAGER) db:status
 
 build:
-	pnpm build
+	$(MANAGER) build
 
 check:
-	pnpm check
+	$(MANAGER) check
 
 test:
 	bash scripts/validate-all.sh
@@ -38,13 +57,13 @@ test:
 .PHONY: dev mail mail-down lint
 
 dev:
-	pnpm dev
+	$(MANAGER) dev
 
 mail:
-	docker compose up -d mailpit
+	$(PROVIDER) compose up -d mailpit
 
 mail-down:
-	docker compose stop mailpit
+	$(PROVIDER) compose stop mailpit
 
 lint:
-	pnpm --filter music-room-mobile lint
+	$(MANAGER) --filter music-room-mobile lint

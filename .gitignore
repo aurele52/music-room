@@ -9,6 +9,11 @@ build/
 coverage/
 *.tsbuildinfo
 
+#lock files 
+package-lock.json
+pnmp-lock.yaml
+
+
 # Secrets et environnement
 .env
 .env.*
