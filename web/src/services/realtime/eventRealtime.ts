@@ -1,3 +1,6 @@
+import {
+  apiServerOrigin
+} from '../serverConfiguration'
 import { io } from 'socket.io-client'
 import type { Socket } from 'socket.io-client'
 
@@ -87,11 +90,15 @@ function createConnection(
   token: string,
   eventId: string
 ): Connection {
-  const socket = io({
+  const options = {
     path: '/socket.io',
     auth: { token },
     autoConnect: false
-  })
+  }
+  const origin = apiServerOrigin()
+  const socket = origin
+    ? io(origin, options)
+    : io(options)
 
   const connection: Connection = {
     socket,

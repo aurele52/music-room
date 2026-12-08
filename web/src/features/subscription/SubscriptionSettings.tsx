@@ -1,3 +1,4 @@
+import { serverFetch } from '../../services/serverConfiguration'
 import { useEffect, useState } from 'react'
 import type { Auth } from '../auth/useAuth'
 
@@ -12,7 +13,7 @@ export default function SubscriptionSettings({
   const [message, setMessage] = useState('')
 
   async function request(next?: Plan) {
-    const response = await fetch('/api/subscription', {
+    const response = await serverFetch('/api/subscription', {
       method: next ? 'PATCH' : 'GET',
       headers: {
         Authorization: `Bearer ${auth.token}`,

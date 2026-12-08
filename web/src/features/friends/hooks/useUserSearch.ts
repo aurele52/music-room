@@ -1,3 +1,4 @@
+import { serverFetch } from '../../../services/serverConfiguration'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { PublicUser, ApiError, Props } from '../searchTypes'
@@ -18,7 +19,7 @@ export function useUserSearch({
   const [message, setMessage] = useState('');
 
   async function request<T>(path: string): Promise<T> {
-    const response = await fetch(`/api${path}`, {
+    const response = await serverFetch(`/api${path}`, {
       headers: {
         Authorization: `Bearer ${token}`
       }
@@ -106,7 +107,7 @@ export function useUserSearch({
     setMessage('');
 
     try {
-      const response = await fetch('/api/friends/requests', {
+      const response = await serverFetch('/api/friends/requests', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

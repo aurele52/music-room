@@ -1,3 +1,6 @@
+import {
+  apiServerOrigin
+} from '../serverConfiguration'
 import { io } from 'socket.io-client'
 
 export type AccountEvent =
@@ -33,12 +36,16 @@ export function subscribeAccountRealtime(
   let connection = connections.get(token)
 
   if (!connection) {
-    const socket = io({
+    const options = {
       path: '/socket.io',
       auth: { token },
       autoConnect: false,
       reconnection: true
-    })
+    }
+    const origin = apiServerOrigin()
+    const socket = origin
+      ? io(origin, options)
+      : io(options)
 
     connection = {
       socket,

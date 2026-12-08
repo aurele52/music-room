@@ -1,3 +1,4 @@
+import { serverFetch } from '../../../services/serverConfiguration'
 import { useEffect, useState } from 'react'
 import { subscribeFriendsRealtime } from '../../../services/realtime/friendsRealtime'
 import type { FriendLists, ApiError, Props } from '../types'
@@ -24,7 +25,7 @@ export function useFriends({
     path: string,
     method = 'GET'
   ): Promise<T> {
-    const response = await fetch(`/api${path}`, {
+    const response = await serverFetch(`/api${path}`, {
       method,
       headers: {
         Authorization: `Bearer ${token}`

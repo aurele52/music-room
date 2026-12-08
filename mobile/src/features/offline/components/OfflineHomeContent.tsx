@@ -1,3 +1,4 @@
+import ServerSettings from '../../auth/components/ServerSettings'
 import { Screen } from '../../../ui/Screen'
 import { Notice } from '../../../ui/Controls'
 import type {
@@ -49,6 +50,7 @@ export default function OfflineHomeContent({
       ))}
 
       <OfflineHomeActions state={state} />
+      <ServerSettings />
     </Screen>
   )
 }

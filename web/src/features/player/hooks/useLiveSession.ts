@@ -1,3 +1,4 @@
+import { serverFetch } from '../../../services/serverConfiguration'
 import { useEffect, useState } from 'react'
 import { subscribeEventRealtime } from '../../../services/realtime/eventRealtime'
 import type { SessionResponse, Props } from '../types'
@@ -27,7 +28,7 @@ export function useLiveSession({
     body?: unknown,
     signal?: AbortSignal
   ): Promise<T> {
-    const response = await fetch(`/api${endpoint}`, {
+    const response = await serverFetch(`/api${endpoint}`, {
       method,
       signal,
       headers: {

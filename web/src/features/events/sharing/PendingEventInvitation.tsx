@@ -1,3 +1,4 @@
+import { serverFetch } from '../../../services/serverConfiguration'
 import { useEffect, useState } from 'react'
 import { subscribeAccountRealtime } from '../../../services/realtime/friendsRealtime'
 
@@ -41,7 +42,7 @@ export default function PendingEventInvitation({
     setInvitation(null)
     setError('')
 
-    void fetch('/api/events/invitations/mine', {
+    void serverFetch('/api/events/invitations/mine', {
       signal: controller.signal,
       headers: {
         Authorization: `Bearer ${token}`
@@ -111,7 +112,7 @@ export default function PendingEventInvitation({
     setError('')
 
     try {
-      const response = await fetch(
+      const response = await serverFetch(
         `/api/events/invitations/${invitation.id}/accept`,
         {
           method: 'POST',

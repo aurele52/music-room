@@ -1,3 +1,4 @@
+import ServerSettings from '../features/auth/ServerSettings'
 import { useAuth } from '../features/auth/useAuth';
 import AuthPage from '../features/auth/AuthPage';
 import AppLayout from './AppLayout';
@@ -26,7 +27,12 @@ export default function App() {
   }
 
   if (!auth.user || auth.mode === 'verify' || auth.mode === 'reset') {
-    return <AuthPage auth={auth} />;
+    return (
+      <>
+        <AuthPage auth={auth} />
+        {auth.mode === 'login' && <ServerSettings />}
+      </>
+    );
   }
 
   return (

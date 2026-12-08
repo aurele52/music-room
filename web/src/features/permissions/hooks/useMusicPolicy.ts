@@ -1,3 +1,4 @@
+import { serverFetch } from '../../../services/serverConfiguration'
 import { useEffect, useState } from 'react'
 import type { FormState, Policies, Props } from '../types'
 import { fromApi, toApi } from '../policyForm'
@@ -22,7 +23,7 @@ export function useMusicPolicy({
     setError('')
     setMessage('')
 
-    void fetch(`/api/events/${eventId}/music-policies`, {
+    void serverFetch(`/api/events/${eventId}/music-policies`, {
       signal: controller.signal,
       headers: { Authorization: `Bearer ${token}` }
     })
@@ -74,7 +75,7 @@ export function useMusicPolicy({
       // l'autorité pour toutes les vérifications.
       const policies = toApi(form)
 
-      const response = await fetch(
+      const response = await serverFetch(
         `/api/events/${eventId}/music-policies`,
         {
           method: 'PUT',

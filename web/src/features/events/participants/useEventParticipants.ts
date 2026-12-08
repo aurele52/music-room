@@ -1,3 +1,4 @@
+import { serverFetch } from '../../../services/serverConfiguration'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { subscribeAccountRealtime } from '../../../services/realtime/friendsRealtime'
@@ -22,7 +23,7 @@ export function useEventParticipants({
     method = 'GET',
     body?: unknown
   ): Promise<T> {
-    const response = await fetch(`/api${path}`, {
+    const response = await serverFetch(`/api${path}`, {
       method,
       headers: {
         Authorization: `Bearer ${token}`,

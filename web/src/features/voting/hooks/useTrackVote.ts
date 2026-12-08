@@ -1,3 +1,4 @@
+import { serverFetch } from '../../../services/serverConfiguration'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { subscribeEventRealtime } from '../../../services/realtime/eventRealtime'
@@ -30,7 +31,7 @@ export function useTrackVote({
     body?: unknown,
     signal?: AbortSignal
   ): Promise<T> {
-    const response = await fetch(`/api${path}`, {
+    const response = await serverFetch(`/api${path}`, {
       method,
       signal,
       headers: {

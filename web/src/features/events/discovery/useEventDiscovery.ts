@@ -1,3 +1,4 @@
+import { serverFetch } from '../../../services/serverConfiguration'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { subscribeAccountRealtime } from '../../../services/realtime/friendsRealtime'
@@ -37,7 +38,7 @@ export function useEventDiscovery({
     path: string,
     signal?: AbortSignal
   ): Promise<T> {
-    const response = await fetch(`/api${path}`, {
+    const response = await serverFetch(`/api${path}`, {
       signal,
       headers: {
         Authorization: `Bearer ${token}`

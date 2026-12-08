@@ -1,3 +1,4 @@
+import { serverFetch } from '../../../services/serverConfiguration'
 import { validEventId } from './EventShare'
 
 export function readEventLink(): string | null {
@@ -22,7 +23,7 @@ export async function checkEventAccess(
   token: string,
   signal: AbortSignal
 ): Promise<AccessGate> {
-  const response = await fetch(
+  const response = await serverFetch(
     `/api/sessions/events/${eventId}`,
     {
       signal,

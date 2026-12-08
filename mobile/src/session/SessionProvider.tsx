@@ -4,7 +4,12 @@ import {
   serializeCache,
   setCacheSessionGuard
 } from '../lib/offline/syncChanges'
-import { AppState } from 'react-native'
+import {
+  AppState, View, Text, Button
+} from 'react-native'
+import {
+  loadServerConfiguration
+} from '../lib/serverConfiguration'
 import NetInfo from '@react-native-community/netinfo'
 import { createAutoSync } from '../lib/offline/autoSync'
 import { synchronizePendingOperations } from '../lib/offline/syncService'
@@ -23,6 +28,7 @@ import {
   setUnauthorizedHandler,
   setApiOffline,
   apiOrigin,
+  serverStorageSuffix,
   type User
 } from '../lib/api'
 import {
@@ -37,6 +43,10 @@ import {
 } from './sessionRecord'
 
 const STORAGE_KEY = 'musicroom.session.v1'
+
+function storageKey(): string {
+  return STORAGE_KEY + serverStorageSuffix()
+}
 
 interface SessionContextValue {
   session: SessionState
@@ -66,7 +76,7 @@ async function purgeSessionCache(userId: string) {
 }
 
 async function storedUserId(): Promise<string | null> {
-  const raw = await SecureStore.getItemAsync(STORAGE_KEY)
+  const raw = await SecureStore.getItemAsync(storageKey())
 
   return parseSessionRecord(raw)?.userId ?? null
 }
@@ -74,14 +84,14 @@ async function storedUserId(): Promise<string | null> {
 const manager = new SessionManager(
   {
     get: async () => {
-      const raw = await SecureStore.getItemAsync(STORAGE_KEY)
+      const raw = await SecureStore.getItemAsync(storageKey())
       return parseSessionRecord(raw)?.token ?? null
     },
     set: async (token, userId) => {
       const previousUser = await storedUserId()
 
       await SecureStore.setItemAsync(
-        STORAGE_KEY,
+        storageKey(),
         encodeSessionRecord(token, userId)
       )
 
@@ -90,13 +100,13 @@ const manager = new SessionManager(
       }
     },
     getOfflineUserId: async token => offlineIdentity(
-      await SecureStore.getItemAsync(STORAGE_KEY),
+      await SecureStore.getItemAsync(storageKey()),
       token
     ),
     remove: async () => {
       const userId = await storedUserId().catch(() => null)
 
-      await SecureStore.deleteItemAsync(STORAGE_KEY)
+      await SecureStore.deleteItemAsync(storageKey())
 
       if (userId) {
         await purgeSessionCache(userId)
@@ -147,6 +157,61 @@ function restoreSession(): Promise<void> {
 }
 
 export function SessionProvider({
+  children
+}: {
+  children: ReactNode
+}) {
+  const [ready, setReady] = useState(false)
+  const [failure, setFailure] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let active = true
+
+    setFailure(false)
+
+    void loadServerConfiguration()
+      .then(() => {
+        if (active) setReady(true)
+      })
+      .catch(() => {
+        if (active) setFailure(true)
+      })
+
+    return () => { active = false }
+  }, [attempt])
+
+  if (!ready) {
+    return (
+      <View style={{
+        flex: 1,
+        justifyContent: 'center',
+        padding: 24
+      }}>
+        <Text>
+          {failure
+            ? 'Configuration locale indisponible.'
+            : 'Initialisation…'}
+        </Text>
+
+        {failure ? (
+          <Button
+            title="Réessayer"
+            onPress={() => setAttempt(n => n + 1)}
+          />
+        ) : null}
+      </View>
+    )
+  }
+
+  return (
+    <ConfiguredSessionProvider>
+      {children}
+    </ConfiguredSessionProvider>
+  )
+}
+
+function ConfiguredSessionProvider({
   children
 }: {
   children: ReactNode

@@ -1,3 +1,4 @@
+import { serverStorageSuffix } from '../api'
 import { queueSyncMigrations } from './syncState'
 import {
   QUEUE_SCHEMA,
@@ -19,7 +20,7 @@ let opening: Promise<SQLite.SQLiteDatabase> | undefined
 
 async function initialize() {
   const db = await SQLite.openDatabaseAsync(
-    'musicroom-offline.db'
+    `musicroom-offline${serverStorageSuffix()}.db`
   )
 
   await db.execAsync(`
