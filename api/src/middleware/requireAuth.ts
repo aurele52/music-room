@@ -1,6 +1,5 @@
 import type { RequestHandler } from 'express';
-import { prisma } from '../db.js';
-import { verifySession } from '../services/session.js';
+import { resolveAuthenticatedUser } from '../services/authenticatedUser.js';
 
 export const requireAuth: RequestHandler = async (req, res, next) => {
   const authorization = req.headers.authorization;
@@ -14,29 +13,16 @@ export const requireAuth: RequestHandler = async (req, res, next) => {
 
   try {
     const token = authorization.slice(7);
-    const session = verifySession(token);
+    const userId = await resolveAuthenticatedUser(token);
 
-    const user = await prisma.user.findUnique({
-      where: { id: session.userId },
-      select: {
-        id: true,
-        tokenVersion: true,
-        emailVerifiedAt: true
-      }
-    });
-
-    if (
-      !user ||
-      !user.emailVerifiedAt ||
-      user.tokenVersion !== session.tokenVersion
-    ) {
+    if (!userId) {
       res.status(401).json({
         error: 'Session invalide ou révoquée'
       });
       return;
     }
 
-    res.locals.userId = user.id;
+    res.locals.userId = userId;
     next();
   } catch (error) {
     if (error instanceof Error &&
