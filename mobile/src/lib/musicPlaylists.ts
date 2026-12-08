@@ -3,6 +3,7 @@ import { validMusicEventId } from './musicTracks'
 
 export interface PlaylistItem {
   id: string
+  catalogTrackId?: string | null
   title: string
   artist: string
   position: number
@@ -151,6 +152,9 @@ function parseItem(value: unknown): PlaylistItem {
 
   return {
     id: item.id,
+    ...(typeof item.catalogTrackId === 'string'
+      ? { catalogTrackId: item.catalogTrackId }
+      : {}),
     title: item.title,
     artist: item.artist,
     position: item.position,

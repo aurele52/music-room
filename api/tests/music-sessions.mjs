@@ -521,7 +521,19 @@ test('Music Room - session musicale en direct', async (t) => {
       async function add(title) {
         const result = await request(
           'POST', `${path}/items`, b,
-          { title, artist: 'Music Room' }
+          {
+            catalogTrackId: ({
+              'Blue Horizon': 'blue-horizon',
+              'Midnight Groove': 'midnight-groove',
+              'Summer Night': 'summer-night',
+              'Morning Light': 'morning-light',
+              'Neon City': 'neon-city',
+              'Cosmic Journey': 'cosmic-journey',
+              'Deep Pulse': 'deep-pulse',
+              'Golden Sunset': 'golden-sunset',
+              'Electric Dreams': 'electric-dreams'
+            })[title]
+          }
         )
 
         assert.equal(result.status, 201)
@@ -692,7 +704,7 @@ test('Music Room - session musicale en direct', async (t) => {
       const result = await request('GET', '/catalog', a)
 
       assert.equal(result.status, 200)
-      assert.equal(result.body.tracks.length, 5)
+      assert.equal(result.body.tracks.length, 9)
     })
 
     await t.test('Fichiers WAV disponibles', async () => {

@@ -12,6 +12,7 @@ const uuid =
 export interface PlaylistItemDraft {
   title: string
   artist: string
+  catalogTrackId?: string
 }
 
 function requireId(id: string): string {
@@ -50,7 +51,10 @@ export function buildPlaylistItemDraft(
 ): PlaylistItemDraft {
   return {
     title: cleanText(draft.title, 2, 150, 'Titre'),
-    artist: cleanText(draft.artist, 2, 120, 'Artiste')
+    artist: cleanText(draft.artist, 2, 120, 'Artiste'),
+    ...(draft.catalogTrackId
+      ? { catalogTrackId: draft.catalogTrackId }
+      : {})
   }
 }
 

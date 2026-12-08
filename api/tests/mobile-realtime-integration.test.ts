@@ -355,15 +355,14 @@ test(
           )
 
           const previous = countsBob.playlists
-          const title = `Hors ligne D2C ${randomUUID()}`
+          const title = 'Blue Horizon'
 
           const added = await request(
             'POST',
             `/playlists/${playlistId}/items`,
             tokenAlice,
             {
-              title,
-              artist: 'Test reconnexion'
+              catalogTrackId: 'blue-horizon'
             }
           )
 

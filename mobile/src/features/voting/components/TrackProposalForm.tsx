@@ -12,6 +12,7 @@ export default function TrackProposalForm({
     loading,
     busy,
     catalogError,
+    choices,
     availableTracks,
     selectedTrack,
     selectedId,
@@ -41,6 +42,10 @@ export default function TrackProposalForm({
 
                 <CatalogSelector
                   tracks={availableTracks}
+                  premium={choices.premium}
+                  searching={choices.searching}
+                  search={choices.search}
+                  error={choices.error}
                   selectedId={selectedId}
                   onSelect={setSelectedId}
                   disabled={busy || loading}

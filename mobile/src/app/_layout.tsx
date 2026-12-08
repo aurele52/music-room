@@ -1,3 +1,4 @@
+import CatalogLibrarySync from '../features/profile/CatalogLibrarySync'
 import KnownDeviceRegistration from '../features/profile/KnownDeviceRegistration'
 import { Platform } from 'react-native'
 import Constants from 'expo-constants'
@@ -16,6 +17,7 @@ export default function RootLayout() {
         headerShown: false,
         contentStyle: { backgroundColor: theme.background }
       }} />
+      <CatalogLibrarySync />
       <NearbyEvents />
       <KnownDeviceRegistration />
     </SessionProvider>

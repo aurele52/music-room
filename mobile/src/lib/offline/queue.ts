@@ -123,7 +123,10 @@ export function validateAction(
       type: 'add',
       draft: buildPlaylistItemDraft({
         title: draft.title,
-        artist: draft.artist
+        artist: draft.artist,
+        ...(typeof draft.catalogTrackId === 'string'
+          ? { catalogTrackId: draft.catalogTrackId }
+          : {})
       })
     }
   }

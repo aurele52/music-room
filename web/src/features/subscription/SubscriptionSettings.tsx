@@ -92,8 +92,8 @@ export default function SubscriptionSettings({
         }
       </p>
 
-      <p>Gratuit : 5 morceaux disponibles.</p>
-      <p>Premium : 9 morceaux disponibles.</p>
+      <p>Gratuit : 9 morceaux disponibles.</p>
+      <p>Premium : 9 morceaux et recherche Wikimedia.</p>
 
       <button
         type="button"

@@ -35,14 +35,14 @@ export default function SubscriptionSettings({
       </Notice>
 
       <Action
-        label="Gratuit — 5 morceaux"
+        label="Gratuit — 9 morceaux"
         secondary={plan !== 'FREE'}
         disabled={disabled || plan === 'FREE'}
         onPress={() => void change('FREE')}
       />
 
       <Action
-        label="Premium — 9 morceaux"
+        label="Premium — 9 morceaux + Wikimedia"
         secondary={plan !== 'PREMIUM'}
         disabled={disabled || plan === 'PREMIUM'}
         onPress={() => void change('PREMIUM')}

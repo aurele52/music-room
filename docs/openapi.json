@@ -1275,7 +1275,8 @@
           "401": {
             "description": "Authentification requise"
           }
-        }
+        },
+        "description": "Neuf morceaux locaux accessibles à tous. Les abonnés Premium peuvent utiliser /api/catalog/search."
       }
     },
     "/api/audio/{filename}": {
@@ -1309,6 +1310,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Source audio externe temporairement indisponible"
           }
         },
         "security": [
@@ -1753,11 +1757,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
-              },
-              "example": {
-                "title": "Blue Horizon",
-                "artist": "Music Room"
+                "type": "object",
+                "required": [
+                  "catalogTrackId"
+                ],
+                "properties": {
+                  "catalogTrackId": {
+                    "type": "string",
+                    "example": "blue-horizon"
+                  },
+                  "offline": {
+                    "type": "object",
+                    "properties": {
+                      "eventId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "baseRevision": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -1962,6 +1984,61 @@
                 "revision": 1
               }
             }
+          }
+        }
+      }
+    },
+    "/api/catalog/search": {
+      "get": {
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Rechercher des audios Wikimedia",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "piano"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultats de recherche"
+          },
+          "400": {
+            "description": "Recherche invalide"
+          },
+          "401": {
+            "description": "Authentification requise"
+          },
+          "403": {
+            "description": "Abonnement Premium requis"
+          },
+          "503": {
+            "description": "Wikimedia indisponible"
+          }
+        }
+      }
+    },
+    "/api/catalog/library": {
+      "get": {
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Métadonnées musicales de mon compte",
+        "responses": {
+          "200": {
+            "description": "Bibliothèque personnelle"
+          },
+          "401": {
+            "description": "Authentification obligatoire"
+          },
+          "500": {
+            "description": "Bibliothèque indisponible"
           }
         }
       }

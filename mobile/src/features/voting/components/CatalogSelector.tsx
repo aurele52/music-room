@@ -4,19 +4,25 @@ import {
 } from 'react-native'
 import type { CatalogTrack } from '../../../lib/musicCatalog'
 import { theme } from '../../../ui/theme'
-import { Notice } from '../../../ui/Controls'
+import { Action, Field, Notice } from '../../../ui/Controls'
 
 type Props = {
   tracks: CatalogTrack[]
   selectedId: string
   onSelect: (id: string) => void
   disabled: boolean
+  premium?: boolean
+  searching?: boolean
+  error?: string
+  search?: (query: string) => Promise<void>
 }
 
 export default function CatalogSelector({
-  tracks, selectedId, onSelect, disabled
+  tracks, selectedId, onSelect, disabled,
+  premium, searching, error, search
 }: Props) {
   const [opened, setOpened] = useState(false)
+  const [query, setQuery] = useState('')
   const selected = tracks.find(track => track.id === selectedId)
 
   return (
@@ -40,6 +46,28 @@ export default function CatalogSelector({
 
       {opened && !disabled ? (
         <View style={styles.options}>
+          {premium && search ? (
+            <View style={{ padding: 12, gap: 8 }}>
+              <Field
+                label="Recherche Wikimedia"
+                value={query}
+                onChangeText={setQuery}
+                maxLength={80}
+                placeholder="Piano, guitar, jazz..."
+              />
+              <Action
+                label={searching ? 'Recherche…' : 'Rechercher'}
+                disabled={Boolean(searching) || query.trim().length < 2}
+                onPress={() => {
+                  onSelect('')
+                  void search(query)
+                }}
+              />
+            </View>
+          ) : null}
+
+          {error ? <Notice>{error}</Notice> : null}
+
           {tracks.length === 0 ? (
             <Notice>Aucun morceau disponible.</Notice>
           ) : null}

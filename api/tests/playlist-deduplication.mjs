@@ -128,7 +128,7 @@ test('Playlist Editor - déduplication commune', async (t) => {
     await t.test('Premier ajout individuel accepté', async () => {
       const result = await request(
         'POST', path(first.id), a,
-        { title: 'One More Time', artist: 'Daft Punk' }
+        { catalogTrackId: 'blue-horizon', title: 'Blue Horizon', artist: 'Music Room' }
       )
 
       assert.equal(result.status, 201)
@@ -139,7 +139,7 @@ test('Playlist Editor - déduplication commune', async (t) => {
     await t.test('Même titre et artiste refusés', async () => {
       const result = await request(
         'POST', path(first.id), b,
-        { title: 'One More Time', artist: 'Daft Punk' }
+        { catalogTrackId: 'blue-horizon', title: 'Blue Horizon', artist: 'Music Room' }
       )
 
       assert.equal(result.status, 409)
@@ -150,7 +150,7 @@ test('Playlist Editor - déduplication commune', async (t) => {
     await t.test('Casse et espaces ignorés', async () => {
       const result = await request(
         'POST', path(first.id), b,
-        { title: '  ONE MORE TIME  ', artist: 'daft punk' }
+        { catalogTrackId: 'blue-horizon', title: 'BLUE HORIZON', artist: 'Music Room' }
       )
 
       assert.equal(result.status, 409)
@@ -159,9 +159,27 @@ test('Playlist Editor - déduplication commune', async (t) => {
     })
 
     await t.test('Artiste différent autorisé', async () => {
+      await prisma.user.update({
+        where: { id: bob.id },
+        data: { subscription: 'PREMIUM' }
+      })
+
+      await prisma.externalCatalogTrack.upsert({
+        where: { id: 'wikimedia-900000000200' },
+        update: {},
+        create: {
+          id: 'wikimedia-900000000200',
+          title: 'Blue Horizon',
+          artist: 'Another Artist',
+          license: 'CC0',
+          size: 2822444,
+          sourceUrl: 'https://commons.wikimedia.org/',
+          audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/70/Emotional_piano.wav'
+        }
+      })
       const result = await request(
         'POST', path(first.id), b,
-        { title: 'One More Time', artist: 'Another Artist' }
+        { catalogTrackId: 'wikimedia-900000000200' }
       )
 
       assert.equal(result.status, 201)
@@ -172,7 +190,7 @@ test('Playlist Editor - déduplication commune', async (t) => {
     await t.test('Autre playlist indépendante', async () => {
       const result = await request(
         'POST', path(second.id), a,
-        { title: 'One More Time', artist: 'Daft Punk' }
+        { catalogTrackId: 'blue-horizon', title: 'Blue Horizon', artist: 'Music Room' }
       )
 
       assert.equal(result.status, 201)
@@ -183,11 +201,11 @@ test('Playlist Editor - déduplication commune', async (t) => {
       const results = await Promise.all([
         request(
           'POST', path(first.id), a,
-          { title: 'Starlight', artist: 'Muse' }
+          { catalogTrackId: 'summer-night', title: 'Summer Night', artist: 'Music Room' }
         ),
         request(
           'POST', path(first.id), b,
-          { title: 'starlight', artist: 'MUSE' }
+          { catalogTrackId: 'summer-night', title: 'Summer Night', artist: 'Music Room' }
         )
       ])
 
@@ -205,7 +223,7 @@ test('Playlist Editor - déduplication commune', async (t) => {
     await t.test('Utilisateur extérieur toujours refusé', async () => {
       const result = await request(
         'POST', path(first.id), c,
-        { title: 'Forbidden Song', artist: 'Test Artist' }
+        { catalogTrackId: 'neon-city', title: 'Neon City', artist: 'Music Room' }
       )
 
       assert.equal(result.status, 404)
@@ -223,7 +241,7 @@ test('Playlist Editor - déduplication commune', async (t) => {
 
       const result = await request(
         'POST', path(first.id), a,
-        { title: 'Late Song', artist: 'Late Artist' }
+        { catalogTrackId: 'electric-dreams', title: 'Electric Dreams', artist: 'Music Room' }
       )
 
       assert.equal(result.status, 409)
@@ -231,6 +249,10 @@ test('Playlist Editor - déduplication commune', async (t) => {
   } finally {
     await prisma.user.deleteMany({
       where: { id: { in: userIds } }
+    })
+
+    await prisma.externalCatalogTrack.deleteMany({
+      where: { id: 'wikimedia-900000000200' }
     })
 
     await prisma.$disconnect()

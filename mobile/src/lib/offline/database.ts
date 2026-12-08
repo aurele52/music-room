@@ -1,3 +1,4 @@
+import type { CatalogLibrary } from '../catalogLibrary'
 import type {
   QueueInput,
   QueueEntry
@@ -90,4 +91,15 @@ export async function rebasePendingOperation(
   _newRevision: number
 ): Promise<boolean> {
   return false
+}
+
+
+export async function saveCatalogLibrary(
+  _library: CatalogLibrary
+): Promise<void> {}
+
+export async function loadCatalogLibrary(
+  _userId: string
+): Promise<CatalogLibrary | null> {
+  return null
 }

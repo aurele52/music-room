@@ -186,9 +186,27 @@ test(
       }
 
       async function add(title, revision, auth = a) {
+        const catalog = {
+          'Blue Horizon': 'blue-horizon',
+          'Midnight Groove': 'midnight-groove',
+          'Summer Night': 'summer-night',
+          'Morning Light': 'morning-light',
+          'Neon City': 'neon-city',
+          'Cosmic Journey': 'cosmic-journey',
+          'Deep Pulse': 'deep-pulse',
+          'Golden Sunset': 'golden-sunset',
+          'Electric Dreams': 'electric-dreams'
+        }
+
+        const catalogTrackId = catalog[title]
+
+        assert.ok(
+          catalogTrackId,
+          `Fixture catalogue inconnue : ${title}`
+        )
+
         return request('POST', itemsPath, auth, {
-          title,
-          artist: 'Offline Artist',
+          catalogTrackId,
           offline: guard(revision)
         })
       }
@@ -224,8 +242,7 @@ test(
           itemsPath,
           a,
           {
-            title: 'Online Track',
-            artist: 'Offline Artist'
+            catalogTrackId: 'blue-horizon', title: 'Blue Horizon', artist: 'Music Room'
           }
         )
 
@@ -243,7 +260,7 @@ test(
         const before = await current()
 
         const result = await add(
-          'Offline Track',
+          'Morning Light',
           before.revision
         )
 
@@ -266,7 +283,7 @@ test(
         const before = await current()
 
         const result = await add(
-          'Offline Track',
+          'Morning Light',
           before.revision - 1
         )
 
@@ -280,7 +297,7 @@ test(
         const before = await current()
 
         const result = await add(
-          'Stale Track',
+          'Neon City',
           before.revision - 1
         )
 
@@ -297,8 +314,8 @@ test(
         const before = await current()
 
         const results = await Promise.all([
-          add('Concurrent Alice', before.revision, a),
-          add('Concurrent Bob', before.revision, b)
+          add('Cosmic Journey', before.revision, a),
+          add('Deep Pulse', before.revision, b)
         ])
 
         assert.deepEqual(
@@ -320,7 +337,7 @@ test(
 
         assert.equal(
           after.items.filter(item =>
-            item.title.startsWith('Concurrent ')
+            ['cosmic-journey', 'deep-pulse'].includes(item.catalogTrackId)
           ).length,
           1
         )
@@ -478,8 +495,7 @@ test(
           itemsPath,
           a,
           {
-            title: 'Wrong Event',
-            artist: 'Offline Artist',
+            catalogTrackId: 'midnight-groove', title: 'Midnight Groove', artist: 'Music Room',
             offline: guard(
               before.revision,
               randomUUID()
@@ -506,8 +522,7 @@ test(
             itemsPath,
             a,
             {
-              title: 'Invalid Operation',
-              artist: 'Offline Artist',
+              catalogTrackId: 'summer-night', title: 'Summer Night', artist: 'Music Room',
               offline
             }
           )
@@ -550,7 +565,7 @@ test(
           assert.equal(listing.canEdit, false)
 
           const result = await add(
-            'Forbidden Track',
+            'Golden Sunset',
             before.revision,
             b
           )
@@ -582,7 +597,7 @@ test(
         )
 
         const result = await add(
-          'Private Track',
+          'Electric Dreams',
           before.revision
         )
 
@@ -603,7 +618,7 @@ test(
         assert.equal(listing.status, 404)
 
         const result = await add(
-          'Revoked Track',
+          'Electric Dreams',
           before.revision,
           b
         )
@@ -635,7 +650,7 @@ test(
         assert.equal(listing.canEdit, false)
 
         const result = await add(
-          'Late Track',
+          'Electric Dreams',
           before.revision
         )
 

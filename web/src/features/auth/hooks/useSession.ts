@@ -1,3 +1,4 @@
+import { clearCatalogLibrary } from '../../../services/catalogLibrary'
 import { useEffect, useState } from 'react'
 import type { User, AuthResponse } from '../types'
 import { apiRequest, errorMessage } from '../../../services/api'
@@ -45,6 +46,7 @@ export function useSession({
   }
 
   function clearSession() {
+    if (user) clearCatalogLibrary(user.id)
     sessionStorage.removeItem('token');
     setToken('');
     setUser(null);

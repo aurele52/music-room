@@ -168,13 +168,16 @@ export function usePlaylistActions(data: PlaylistData) {
     }))
   }
 
-  function addItem(playlistId: string) {
+  function addItem(
+    playlistId: string,
+    selected?: PlaylistItemDraft
+  ) {
     if (
       !listing ||
       !canEditPlaylistItems(listing, playlistId)
     ) return
 
-    const draft = drafts[playlistId] ?? {
+    const draft = selected ?? drafts[playlistId] ?? {
       title: '',
       artist: ''
     }

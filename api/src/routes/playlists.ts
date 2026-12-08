@@ -1,4 +1,7 @@
 import {
+  CatalogError, selectCatalogTrack, rememberCatalogTrack
+} from '../services/externalAudio.js'
+import {
   parseOfflineGuard,
   assertOfflineGuard,
   OfflineGuardError,
@@ -303,6 +306,7 @@ function handleError(
   error: unknown
 ) {
   if (
+    error instanceof CatalogError ||
     error instanceof PlaylistError ||
     error instanceof OfflineGuardError
   ) {
@@ -352,6 +356,7 @@ playlistsRouter.get('/events/:eventId', async (req, res) => {
           items: {
             select: {
               id: true,
+              catalogTrackId: true,
               title: true,
               artist: true,
               position: true,
@@ -571,15 +576,18 @@ playlistsRouter.post('/:playlistId/items', async (req, res) => {
     return
   }
 
-  const title = cleanText(req.body?.title, 2, 150)
-  const artist = cleanText(req.body?.artist, 2, 120)
-
-  if (!title || !artist) {
-    res.status(400).json({ error: 'Morceau invalide' })
-    return
-  }
-
   try {
+    const selected = await selectCatalogTrack(
+      req.body?.catalogTrackId,
+      userId
+    )
+
+    if (!selected) {
+      throw new PlaylistError(400, 'Morceau du catalogue obligatoire')
+    }
+
+    const { title, artist } = selected
+
     const guard = parseOfflineGuard(req.body?.offline)
 
     const result = await transact(async (tx) => {
@@ -591,6 +599,19 @@ playlistsRouter.post('/:playlistId/items', async (req, res) => {
       await checkOfflineRevision(
         tx, playlist, offlineVisibility(access, playlist), guard
       )
+
+      const catalogTrack = selected
+
+      if (catalogTrack.premium) {
+        const user = await tx.user.findUnique({
+          where: { id: userId },
+          select: { subscription: true }
+        })
+
+        if (user?.subscription !== 'PREMIUM') {
+          throw new PlaylistError(403, 'Accès Premium requis')
+        }
+      }
 
       // Contrôle effectué sous le même verrou que l'insertion.
       const existing = await tx.playlistItem.findMany({
@@ -625,16 +646,20 @@ playlistsRouter.post('/:playlistId/items', async (req, res) => {
         orderBy: { position: 'desc' }
       })
 
+      await rememberCatalogTrack(tx, catalogTrack)
+
       const item = await tx.playlistItem.create({
         data: {
           playlistId,
           addedById: userId,
+          catalogTrackId: catalogTrack.id,
           title,
           artist,
           position: (last?.position ?? -1) + 1
         },
         select: {
           id: true,
+          catalogTrackId: true,
           title: true,
           artist: true,
           position: true,

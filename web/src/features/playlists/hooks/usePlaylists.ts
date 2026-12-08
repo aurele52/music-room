@@ -1,3 +1,4 @@
+import { useCatalogChoices } from '../../voting/hooks/useCatalogChoices'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { PlaylistItem, Playlist, Props } from '../types'
@@ -15,8 +16,8 @@ export function usePlaylists(props: Props) {
 
   const [playlistTitle, setPlaylistTitle] = useState('')
   const [playlistDescription, setPlaylistDescription] = useState('')
-  const [trackTitle, setTrackTitle] = useState('')
-  const [trackArtist, setTrackArtist] = useState('')
+  const choices = useCatalogChoices(props.token)
+  const [selectedTrackId, setSelectedTrackId] = useState('')
   const [selectedPlaylistId, setSelectedPlaylistId] = useState('')
 
   async function createPlaylist(event: FormEvent<HTMLFormElement>) {
@@ -64,21 +65,25 @@ export function usePlaylists(props: Props) {
       playlist.items.length >= 100
     ) return
 
+    const selected = choices.tracks.find(
+      track => track.id === selectedTrackId
+    )
+
+    if (!selected) return
+
     const successful = await perform(
       () => request(
         `/playlists/${selectedPlaylistId}/items`,
         'POST',
         {
-          title: trackTitle,
-          artist: trackArtist
+          catalogTrackId: selected.id
         }
       ),
       'Morceau ajouté.'
     )
 
     if (successful) {
-      setTrackTitle('')
-      setTrackArtist('')
+      setSelectedTrackId('')
     }
   }
 
@@ -195,8 +200,7 @@ export function usePlaylists(props: Props) {
     data, loading, working, error, message,
     playlistTitle, setPlaylistTitle,
     playlistDescription, setPlaylistDescription,
-    trackTitle, setTrackTitle,
-    trackArtist, setTrackArtist,
+    choices, selectedTrackId, setSelectedTrackId,
     selectedPlaylistId, setSelectedPlaylistId,
     dragged, setDragged,
     createPlaylist, canEditItems, addTrack,

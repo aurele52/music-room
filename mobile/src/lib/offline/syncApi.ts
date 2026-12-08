@@ -1,3 +1,4 @@
+import { localCatalog } from '../musicCatalog'
 import { api } from '../api'
 import {
   validateQueueInput,
@@ -31,6 +32,11 @@ export function buildSyncRequest(
         method: 'POST',
         body: {
           ...action.draft,
+          catalogTrackId: action.draft.catalogTrackId ??
+            localCatalog.find(track =>
+              track.title === action.draft.title &&
+              track.artist === action.draft.artist
+            )?.id,
           offline
         }
       }

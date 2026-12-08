@@ -162,8 +162,18 @@ Les exemples sont à adapter aux identifiants réels.
 
 ## Catalogue et abonnement
 
-Catalogue local de neuf compositions originales synthétiques :
-cinq gratuites et quatre Premium.
+Catalogue de neuf compositions locales gratuites
+et d'une recherche Wikimedia réservée aux abonnés Premium.
+
+API Wikimedia Commons, sans clé API :
+
+- Emotional Piano — triangelx (CC0)
+  https://commons.wikimedia.org/wiki/File:Emotional_piano.wav
+- Lo-Res Legend — NenhumaFênix (CC0)
+  https://commons.wikimedia.org/wiki/File:Lo-Res_Legend.wav
+
+Lecture en streaming, sans conservation de fichier externe.
+Une indisponibilité externe peut produire une erreur HTTP 503.
 
 Les propositions utilisent catalogTrackId.
 Les playlists acceptent des titres libres, mais seuls les
@@ -227,3 +237,64 @@ Les contrôleurs restent la référence pour les validations
 et les structures complètes des réponses.
 
 Total : 61 opérations HTTP, hors Swagger.
+
+
+## Recherche Wikimedia
+
+GET /api/catalog/search?q=piano
+
+Authentification et abonnement Premium obligatoires.
+Recherche de fichiers WAV en CC0 ou dans le domaine public.
+
+Les resultats contiennent leur identifiant, titre, artiste,
+licence et URL source.
+
+Les morceaux selectionnes sont references par catalogTrackId.
+Le serveur conserve uniquement leurs metadonnees.
+
+La lecture externe transmet le flux sans ecrire de fichier WAV.
+
+
+### Bibliothèque musicale locale
+
+GET /api/catalog/library
+
+Authentification obligatoire. Disponible en FREE et PREMIUM.
+
+Renvoie les métadonnées des morceaux appartenant aux événements
+organisés ou rejoints et aux playlists possédées et accessibles.
+
+Les clients sauvegardent ces informations par utilisateur
+et par serveur : SQLite sur mobile, localStorage sur le Web.
+
+Actualisation en ligne toutes les 30 secondes au premier plan.
+Durée maximale de consultation du cache : 24 heures.
+
+Aucun fichier audio externe n'est enregistré localement.
+La lecture Wikimedia nécessite une connexion Internet.
+
+
+### Selection des morceaux
+
+Le catalogue initial contient neuf compositions locales pour
+tous les comptes.
+
+Les abonnes Premium peuvent rechercher des morceaux Wikimedia
+Commons et retrouver les references de leur bibliotheque.
+
+Music Track Vote et Music Playlist Editor utilisent le meme
+selecteur sur chaque plateforme.
+
+POST /api/playlists/:playlistId/items exige catalogTrackId.
+Le serveur retrouve le titre et l'artiste canoniques.
+La saisie libre n'est plus acceptee.
+
+Les metadonnees de bibliotheque sont sauvegardees par compte
+et par serveur dans SQLite ou localStorage.
+
+Les references externes deja sauvegardees peuvent etre ajoutees
+hors ligne avec le dernier statut Premium connu. Le serveur
+verifie a nouveau l'abonnement lors de la synchronisation.
+
+Aucun fichier audio Wikimedia n'est conserve par l'application.
+La lecture externe necessite une connexion Internet.

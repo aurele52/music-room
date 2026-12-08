@@ -1,3 +1,4 @@
+import CatalogSelector from '../../voting/components/CatalogSelector'
 import type { PlaylistsState } from '../hooks/usePlaylists'
 
 type Props = {
@@ -12,8 +13,7 @@ export default function AddTrackForm({
     data, canWork, addTrack, canEditItems,
     selectedPlaylist, selectedPlaylistId,
     setSelectedPlaylistId,
-    trackTitle, setTrackTitle,
-    trackArtist, setTrackArtist
+    choices, selectedTrackId, setSelectedTrackId
   } = state
 
   return (
@@ -56,44 +56,28 @@ export default function AddTrackForm({
             ))}
           </select>
 
-          <label htmlFor={`playlist-track-${eventId}`}>
-            Titre du morceau
-          </label>
-
-          <input
+          <CatalogSelector
             id={`playlist-track-${eventId}`}
-            value={trackTitle}
-            required
-            minLength={2}
-            maxLength={150}
+            tracks={choices.tracks.filter(track =>
+              !selectedPlaylist?.items.some(item =>
+                item.title === track.title &&
+                item.artist === track.artist
+              )
+            )}
+            selectedId={selectedTrackId}
+            onSelect={setSelectedTrackId}
             disabled={!canWork}
-            onChange={(event) =>
-              setTrackTitle(event.target.value)
-            }
-            placeholder="One More Time"
-          />
-
-          <label htmlFor={`playlist-artist-${eventId}`}>
-            Artiste
-          </label>
-
-          <input
-            id={`playlist-artist-${eventId}`}
-            value={trackArtist}
-            required
-            minLength={2}
-            maxLength={120}
-            disabled={!canWork}
-            onChange={(event) =>
-              setTrackArtist(event.target.value)
-            }
-            placeholder="Daft Punk"
+            premium={choices.premium}
+            searching={choices.searching}
+            search={choices.search}
+            error={choices.error}
           />
 
           <button
             type="submit"
             disabled={
               !canWork ||
+              !selectedTrackId ||
               !selectedPlaylist ||
               !canEditItems(selectedPlaylist) ||
               selectedPlaylist.items.length >= 100

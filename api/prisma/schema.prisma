@@ -147,6 +147,7 @@ model EventInvitation {
 
 // Morceau proposé dans un événement Music Track Vote.
 model EventTrack {
+  catalogTrackId String?
   id         String   @id @default(uuid())
   eventId    String
   proposerId String
@@ -200,6 +201,7 @@ model EventPlaylist {
 
 // Morceau ordonné dans une playlist.
 model PlaylistItem {
+  catalogTrackId String?
   id         String   @id @default(uuid())
   playlistId String
   addedById  String
@@ -238,6 +240,7 @@ model MusicSession {
 }
 
 model MusicSessionItem {
+  catalogTrackId String?
   sourceTrackId String?
   id            String  @id @default(uuid())
   sessionId     String
@@ -279,4 +282,18 @@ model KnownDevice {
 
   @@unique([userId, installationId])
   @@index([userId, lastSeenAt])
+}
+
+
+// Metadonnees des morceaux externes selectionnes.
+// Aucun contenu audio stocke dans PostgreSQL.
+model ExternalCatalogTrack {
+  id        String @id
+  title     String
+  artist    String
+  sourceUrl String
+  audioUrl  String
+  license   String
+  size      Int
+  createdAt DateTime @default(now())
 }

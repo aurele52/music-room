@@ -234,7 +234,7 @@ test('Playlist Editor - synchronisation Socket.IO', async (t) => {
           'POST',
           `/playlists/${playlistId}/items`,
           b,
-          { title: 'Starlight', artist: 'Muse' }
+          { catalogTrackId: 'blue-horizon', title: 'Blue Horizon', artist: 'Music Room' }
         )
       )
 
@@ -248,7 +248,7 @@ test('Playlist Editor - synchronisation Socket.IO', async (t) => {
           'POST',
           `/playlists/${playlistId}/items`,
           a,
-          { title: 'One More Time', artist: 'Daft Punk' }
+          { catalogTrackId: 'midnight-groove', title: 'Midnight Groove', artist: 'Music Room' }
         )
       )
 

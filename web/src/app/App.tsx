@@ -1,3 +1,4 @@
+import { useCatalogLibrary } from '../features/profile/useCatalogLibrary'
 import KnownDeviceRegistration from '../features/profile/KnownDeviceRegistration'
 import ServerSettings from '../features/auth/ServerSettings'
 import { useAuth } from '../features/auth/useAuth';
@@ -16,6 +17,7 @@ import '../styles/layout.css';
 
 export default function App() {
   const auth = useAuth();
+  useCatalogLibrary(auth.token, auth.user?.id);
   const { page, navigate } = useNavigation();
 
   if (auth.checking) {

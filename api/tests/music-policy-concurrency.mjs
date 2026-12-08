@@ -261,8 +261,7 @@ test('V3.1D - concurrence entre licences et ecritures', async (t) => {
           `/playlists/${playlist.id}/items`,
           visitorToken,
           {
-            title: 'Morceau interdit',
-            artist: 'Artiste interdit'
+            catalogTrackId: 'blue-horizon', title: 'Blue Horizon', artist: 'Music Room'
           }
         )
       )

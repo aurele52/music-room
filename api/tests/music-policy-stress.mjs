@@ -153,8 +153,17 @@ test('V3.1D - stress des permissions musicales', async (t) => {
           `/playlists/${playlist.id}/items`,
           auth,
           {
-            title: `${prefix} morceau ${index + 1}`,
-            artist: 'Artiste stress'
+            catalogTrackId: (
+              prefix === 'Retour'
+                ? [
+                    'neon-city', 'cosmic-journey',
+                    'deep-pulse', 'golden-sunset'
+                  ]
+                : [
+                    'blue-horizon', 'midnight-groove',
+                    'summer-night', 'morning-light'
+                  ]
+            )[index]
           }
         )
       )

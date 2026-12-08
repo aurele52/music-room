@@ -4,7 +4,7 @@ import { prisma } from '../db.js'
 import { lockEventMusic } from '../services/eventMusicLock.js'
 import { requireAuth } from '../middleware/requireAuth.js'
 import { notifySessionChanged } from '../realtime.js'
-import { findCatalogTrack } from '../services/musicCatalog.js'
+import { lookupTrack } from '../services/externalAudio.js'
 import { sessionAudioUrl } from '../services/audioAccess.js'
 
 export const musicSessionsRouter = Router()
@@ -136,6 +136,7 @@ const sessionSelect = {
     select: {
       id: true,
       position: true,
+      catalogTrackId: true,
       title: true,
       artist: true
     },
@@ -144,19 +145,18 @@ const sessionSelect = {
 } satisfies Prisma.MusicSessionSelect
 
 // Associer uniquement les morceaux du catalogue local.
-function withAudio<T extends {
+async function withAudio<T extends {
   items: {
     id: string
+    catalogTrackId?: string | null
     title: string
     artist: string
   }[]
 }>(session: T, canControl: boolean) {
   return {
     ...session,
-    items: session.items.map(item => {
-      const track = findCatalogTrack(
-        item.title, item.artist
-      )
+    items: await Promise.all(session.items.map(async item => {
+      const track = await lookupTrack(item)
 
       return {
         ...item,
@@ -166,8 +166,27 @@ function withAudio<T extends {
             : track.audioUrl
           : null
       }
-    })
+    }))
   }
+}
+
+async function playable<T extends {
+  catalogTrackId?: string | null
+  title: string
+  artist: string
+}>(
+  items: T[],
+  tx: Transaction,
+  premiumAllowed: boolean
+): Promise<T[]> {
+  const allowed = await Promise.all(
+    items.map(async item => {
+      const track = await lookupTrack(item, tx)
+      return Boolean(track && (!track.premium || premiumAllowed))
+    })
+  )
+
+  return items.filter((_item, index) => allowed[index])
 }
 
 async function playlistTracks(
@@ -187,6 +206,7 @@ async function playlistTracks(
         },
         select: {
           id: true,
+          catalogTrackId: true,
           title: true,
           artist: true
         },
@@ -208,16 +228,11 @@ async function playlistTracks(
     select: { subscription: true }
   })
 
-  return playlist.items.filter(item => {
-    const track = findCatalogTrack(
-      item.title, item.artist
-    )
-
-    return track && (
-      !track.premium ||
-      user?.subscription === 'PREMIUM'
-    )
-  })
+  return playable(
+    playlist.items,
+    tx,
+    user?.subscription === 'PREMIUM'
+  )
 }
 
 // État lisible avec les mêmes permissions qu'un événement.
@@ -281,7 +296,7 @@ musicSessionsRouter.get('/events/:eventId', async (req, res) => {
     res.json({
       ...result,
       session: result.session
-        ? withAudio(result.session, result.canControl)
+        ? await withAudio(result.session, result.canControl)
         : null
     })
   } catch (error) {
@@ -327,6 +342,7 @@ musicSessionsRouter.post('/events/:eventId/start', async (req, res) => {
             where: { eventId },
             select: {
               id: true,
+              catalogTrackId: true,
               title: true,
               artist: true
             },
@@ -338,9 +354,7 @@ musicSessionsRouter.post('/events/:eventId/start', async (req, res) => {
             take: 100
           })
 
-          return proposedTracks.filter(track =>
-            findCatalogTrack(track.title, track.artist)
-          )
+          return playable(proposedTracks, tx, true)
           })()
 
       if (tracks.length === 0) {
@@ -373,6 +387,7 @@ musicSessionsRouter.post('/events/:eventId/start', async (req, res) => {
               title: item.title,
               artist: item.artist,
               sourceTrackId: item.id,
+              catalogTrackId: item.catalogTrackId,
               position: index
             }))
           }
@@ -388,6 +403,7 @@ musicSessionsRouter.post('/events/:eventId/start', async (req, res) => {
               title: item.title,
               artist: item.artist,
               sourceTrackId: item.id,
+              catalogTrackId: item.catalogTrackId,
               position: index
             }))
           }
@@ -401,7 +417,7 @@ musicSessionsRouter.post('/events/:eventId/start', async (req, res) => {
     })
 
     void notifySessionChanged(eventId)
-    res.status(201).json({ session: withAudio(session, true) })
+    res.status(201).json({ session: await withAudio(session, true) })
   } catch (error) {
     handleError(res, error)
   }
@@ -525,6 +541,7 @@ musicSessionsRouter.post('/events/:eventId/control', async (req, res) => {
                 },
                 select: {
                   id: true,
+                  catalogTrackId: true,
                   title: true,
                   artist: true
                 },
@@ -535,9 +552,7 @@ musicSessionsRouter.post('/events/:eventId/control', async (req, res) => {
                 ]
               })
 
-              return proposedRemaining.filter(track =>
-                findCatalogTrack(track.title, track.artist)
-              )
+              return playable(proposedRemaining, tx, true)
               })()
 
           if (remaining.length === 0) {
@@ -562,6 +577,7 @@ musicSessionsRouter.post('/events/:eventId/control', async (req, res) => {
             data: remaining.map((track, index) => ({
               sessionId: current.id,
               sourceTrackId: track.id,
+              catalogTrackId: track.catalogTrackId,
               title: track.title,
               artist: track.artist,
               position: currentIndex + index + 1
@@ -593,7 +609,7 @@ musicSessionsRouter.post('/events/:eventId/control', async (req, res) => {
     })
 
     void notifySessionChanged(eventId)
-    res.json({ session: withAudio(session, true) })
+    res.json({ session: await withAudio(session, true) })
   } catch (error) {
     handleError(res, error)
   }

@@ -1,8 +1,9 @@
+import { useCatalogChoices } from './useCatalogChoices'
 import { serverFetch } from '../../../services/serverConfiguration'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { subscribeEventRealtime } from '../../../services/realtime/eventRealtime'
-import type { Track, CatalogTrack, Ranking, ApiError, Props } from '../types'
+import type { Track, Ranking, ApiError, Props } from '../types'
 import { voteCoordinates } from '../voteCoordinates'
 
 export function useTrackVote({
@@ -16,9 +17,9 @@ export function useTrackVote({
     canParticipate: false,
     finished: false
   })
-  const [catalog, setCatalog] = useState<CatalogTrack[]>([])
-  const [title, setTitle] = useState('')
-  const [artist, setArtist] = useState('')
+  const choices = useCatalogChoices(token)
+  const catalog = choices.tracks
+  const [selectedId, setSelectedId] = useState('')
   const [revision, setRevision] = useState(0)
   const [loading, setLoading] = useState(true)
   const [working, setWorking] = useState(false)
@@ -119,27 +120,13 @@ export function useTrackVote({
     )
   }, [eventId, token])
 
-  useEffect(() => {
-    let active = true
-
-    void request<{ tracks: CatalogTrack[] }>('/catalog')
-      .then(result => {
-        if (active) setCatalog(result.tracks)
-      })
-      .catch(() => {
-        if (active) setCatalog([])
-      })
-
-    return () => { active = false }
-  }, [token])
-
   async function propose(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (working || !ranking.canParticipate || ranking.finished) return
 
     const selected = catalog.find(track =>
-      track.title === title && track.artist === artist
+      track.id === selectedId
     )
 
     if (!selected) {
@@ -158,8 +145,7 @@ export function useTrackVote({
         { catalogTrackId: selected.id }
       )
 
-      setTitle('')
-      setArtist('')
+      setSelectedId('')
       setMessage('Morceau proposé.')
       setRevision((value) => value + 1)
     } catch (err) {
@@ -243,8 +229,7 @@ export function useTrackVote({
   }
 
   return {
-    ranking, catalog, title, setTitle,
-    artist, setArtist, organizer,
+    ranking, catalog, choices, selectedId, setSelectedId, organizer,
     loading, working, error, message,
     propose, toggleVote, removeTrack
   }

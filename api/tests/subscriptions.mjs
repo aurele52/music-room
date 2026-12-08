@@ -65,6 +65,30 @@ test('Music Room - abonnements et catalogue Premium', async t => {
   }
 
   try {
+    await prisma.externalCatalogTrack.createMany({
+      data: [
+        {
+          id: 'wikimedia-900000000001',
+          title: 'Emotional Piano',
+          artist: 'triangelx',
+          license: 'CC0',
+          size: 2822444,
+          sourceUrl: 'https://commons.wikimedia.org/',
+          audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/70/Emotional_piano.wav'
+        },
+        {
+          id: 'wikimedia-900000000002',
+          title: 'Lo-Res Legend',
+          artist: 'NenhumaFênix',
+          license: 'CC0',
+          size: 7257644,
+          sourceUrl: 'https://commons.wikimedia.org/',
+          audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/e/ed/Lo-Res_Legend.wav'
+        }
+      ],
+      skipDuplicates: true
+    })
+
     const event = await prisma.event.create({
       data: {
         organizerId: user.id,
@@ -78,7 +102,7 @@ test('Music Room - abonnements et catalogue Premium', async t => {
       'POST',
       `/tracks/events/${event.id}`,
       {
-        catalogTrackId: 'cosmic-journey'
+        catalogTrackId: 'wikimedia-900000000001'
       }
     )
 
@@ -104,7 +128,7 @@ test('Music Room - abonnements et catalogue Premium', async t => {
     })
 
     const premiumAudio =
-      `${base}/api/audio/cosmic-journey.wav`
+      `${base}/api/audio/wikimedia-900000000001.wav`
 
     async function audioStatus(url, headers = {}) {
       const response = await fetch(url, { headers })
@@ -144,15 +168,74 @@ test('Music Room - abonnements et catalogue Premium', async t => {
       assert.equal(result.body.subscription, 'FREE')
     })
 
-    await t.test('Catalogue gratuit de cinq morceaux', async () => {
+    await t.test('Catalogue gratuit de neuf morceaux', async () => {
       const result = await request('GET', '/catalog')
 
       assert.equal(result.status, 200)
-      assert.equal(result.body.tracks.length, 5)
+      assert.equal(result.body.tracks.length, 9)
 
       assert.ok(
         result.body.tracks.every(track => !track.premium)
       )
+    })
+
+    let playlistId
+
+    await t.test('Les neuf audios locaux sont gratuits', async () => {
+      for (const id of [
+        'blue-horizon', 'midnight-groove', 'summer-night',
+        'morning-light', 'neon-city', 'cosmic-journey',
+        'deep-pulse', 'golden-sunset', 'electric-dreams'
+      ]) {
+        assert.equal(
+          await audioStatus(`${base}/api/audio/${id}.wav`),
+          200
+        )
+      }
+    })
+
+    await t.test('Ajout externe refuse en gratuit', async () => {
+      const result = await request(
+        'POST',
+        `/playlists/events/${event.id}`,
+        { title: 'Test Premium' }
+      )
+
+      assert.equal(result.status, 201)
+      playlistId = result.body.playlist.id
+
+      const added = await request(
+        'POST',
+        `/playlists/${playlistId}/items`,
+        {
+          catalogTrackId: 'wikimedia-900000000001'
+        }
+      )
+
+      assert.equal(added.status, 403)
+    })
+
+    await t.test('Ajout libre refuse dans une playlist', async () => {
+      const result = await request(
+        'POST',
+        `/playlists/${playlistId}/items`,
+        {
+          title: 'Blue Horizon',
+          artist: 'Music Room'
+        }
+      )
+
+      assert.equal(result.status, 400)
+    })
+
+    await t.test('Identifiant playlist inconnu refuse', async () => {
+      const result = await request(
+        'POST',
+        `/playlists/${playlistId}/items`,
+        { catalogTrackId: 'inexistant' }
+      )
+
+      assert.equal(result.status, 400)
     })
 
     await t.test('Proposition Premium refusee en gratuit', async () => {
@@ -166,6 +249,22 @@ test('Music Room - abonnements et catalogue Premium', async t => {
       )
 
       assert.equal(result.status, 400)
+    })
+
+    await t.test('Recherche Wikimedia refusee en FREE', async () => {
+      const result = await request(
+        'GET', '/catalog/search?q=piano'
+      )
+
+      assert.equal(result.status, 403)
+    })
+
+    await t.test('Recherche Wikimedia exige un JWT', async () => {
+      const result = await request(
+        'GET', '/catalog/search?q=piano', undefined, null
+      )
+
+      assert.equal(result.status, 401)
     })
 
     await t.test('Activation Premium', async () => {
@@ -187,6 +286,18 @@ test('Music Room - abonnements et catalogue Premium', async t => {
       )
     })
 
+    await t.test('Ajout externe autorise en Premium', async () => {
+      const result = await request(
+        'POST',
+        `/playlists/${playlistId}/items`,
+        {
+          catalogTrackId: 'wikimedia-900000000001'
+        }
+      )
+
+      assert.equal(result.status, 201)
+    })
+
     await t.test('Abonnement persistant en base', async () => {
       const stored = await prisma.user.findUnique({
         where: { id: user.id }
@@ -195,7 +306,7 @@ test('Music Room - abonnements et catalogue Premium', async t => {
       assert.equal(stored.subscription, 'PREMIUM')
     })
 
-    await t.test('Catalogue Premium de neuf morceaux', async () => {
+    await t.test('Catalogue initial Premium de neuf morceaux', async () => {
       const result = await request('GET', '/catalog')
 
       assert.equal(result.status, 200)
@@ -203,7 +314,7 @@ test('Music Room - abonnements et catalogue Premium', async t => {
 
       assert.equal(
         result.body.tracks.filter(track => track.premium).length,
-        4
+        0
       )
     })
 
@@ -288,7 +399,7 @@ test('Music Room - abonnements et catalogue Premium', async t => {
     await t.test('Catalogue de nouveau restreint', async () => {
       const result = await request('GET', '/catalog')
 
-      assert.equal(result.body.tracks.length, 5)
+      assert.equal(result.body.tracks.length, 9)
     })
 
     await t.test('Ancienne proposition conservee', async () => {
@@ -302,7 +413,7 @@ test('Music Room - abonnements et catalogue Premium', async t => {
 
       assert.equal(
         result.body.tracks[0].title,
-        'Cosmic Journey'
+        'Emotional Piano'
       )
     })
 
@@ -327,7 +438,7 @@ test('Music Room - abonnements et catalogue Premium', async t => {
 
       assert.equal(
         url.pathname,
-        '/api/audio/cosmic-journey.wav'
+        '/api/audio/wikimedia-900000000001.wav'
       )
 
       assert.ok(url.searchParams.get('signature'))
@@ -360,7 +471,7 @@ test('Music Room - abonnements et catalogue Premium', async t => {
 
       // La signature ne permet pas de lire un autre titre.
       const other = new URL(url)
-      other.pathname = '/api/audio/deep-pulse.wav'
+      other.pathname = '/api/audio/wikimedia-900000000002.wav'
 
       assert.equal(
         await audioStatus(other),
@@ -388,6 +499,17 @@ test('Music Room - abonnements et catalogue Premium', async t => {
   } finally {
     await prisma.user.delete({
       where: { id: user.id }
+    })
+
+    await prisma.externalCatalogTrack.deleteMany({
+      where: {
+        id: {
+          in: [
+            'wikimedia-900000000001',
+            'wikimedia-900000000002'
+          ]
+        }
+      }
     })
 
     await prisma.$disconnect()
