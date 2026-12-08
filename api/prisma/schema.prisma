@@ -180,7 +180,6 @@ model EventPlaylist {
   id          String            @id @default(uuid())
   eventId     String
   title       String
-  trap        String            @default("lolilol")
   description String            @default("")
   visibility  EventVisibility   @default(PUBLIC)
   editPolicy  MusicAccessPolicy @default(PUBLIC)

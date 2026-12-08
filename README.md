@@ -116,6 +116,11 @@ ajoutes au depot Git.
 
 ### Creer les recipients locaux pour le sdk android studio 
 ```sh
+mkdir -p /var/tmp/fratardi/android/studio-config /var/tmp/fratardi/android/studio-system /var/tmp/fratardi/android/studio-plugins /var/tmp/fratardi/android/studio-log
+
+```
+
+```sh
 mkdir /var/tmp/android_studio
 mkdir /var/tmp/android_studio/gradle
 mkdir /var/tmp/android_studio/envHolder
