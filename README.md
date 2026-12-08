@@ -113,17 +113,24 @@ ajoutes au depot Git.
 
 [android studio]("https://developer.android.com/studio/install")
 
+
+### Creer les recipients locaux pour le sdk android studio 
 ```sh
+mkdir /var/tmp/android_studio
+mkdir /var/tmp/android_studio/gradle
+mkdir /var/tmp/android_studio/envHolder
+cd /var/tmp/android_studio
 wget https://edgedl.me.gvt1.com/android/studio/ide-zips/2026.2.3.6/android-studio-rabbit3-linux.tar.gz
-tar -xvf 
+tar -xvf android-studio-rabbit3-linux.tar.gz
 ```
 
-
+### Recipients  emulateur
 ```sh
 mkdir -p /var/tmp/$USER/android-avd
 mv ~/.android/avd/* /var/tmp/$USER/android-avd/
 ```
 
+### ajouter ca dans le .bashrc ou/et .shrc 
 ```sh
 export ANDROID_AVD_HOME="/var/tmp/$USER/android-avd"
 ```
