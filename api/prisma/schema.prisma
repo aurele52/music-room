@@ -32,6 +32,7 @@ model User {
   friendshipsLow   Friendship[]      @relation("FriendshipLow")
   friendshipsHigh  Friendship[]      @relation("FriendshipHigh")
   playlistItems    PlaylistItem[]
+  knownDevices     KnownDevice[]
   ownedPlaylists   EventPlaylist[]
 }
 
@@ -260,4 +261,22 @@ enum MusicAccessPolicy {
 enum SubscriptionPlan {
   FREE
   PREMIUM
+}
+
+
+// Installations connues : aucune valeur d'authentification.
+model KnownDevice {
+  id             String   @id @default(uuid())
+  userId         String
+  installationId String
+  platform       String
+  label          String
+  version        String   @default("")
+  firstSeenAt    DateTime @default(now())
+  lastSeenAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, installationId])
+  @@index([userId, lastSeenAt])
 }

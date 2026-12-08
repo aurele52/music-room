@@ -1,3 +1,4 @@
+import KnownDevices from '../features/profile/KnownDevices'
 import ServerSettings from '../features/auth/ServerSettings'
 import SubscriptionSettings from '../features/subscription/SubscriptionSettings';
 import MusicPreferences from '../features/profile/MusicPreferences';
@@ -14,6 +15,7 @@ export default function SettingsPage({ auth }: { auth: Auth }) {
       <MusicPreferences auth={auth} />
       <PrivacySettings auth={auth} />
       <GoogleAccount auth={auth} />
+      <KnownDevices key={auth.token} token={auth.token} />
     </>
   );
 }

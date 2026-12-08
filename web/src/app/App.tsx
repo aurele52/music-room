@@ -1,3 +1,4 @@
+import KnownDeviceRegistration from '../features/profile/KnownDeviceRegistration'
 import ServerSettings from '../features/auth/ServerSettings'
 import { useAuth } from '../features/auth/useAuth';
 import AuthPage from '../features/auth/AuthPage';
@@ -45,6 +46,8 @@ export default function App() {
         auth.logout();
       }}
     >
+      <KnownDeviceRegistration token={auth.token} />
+
       {auth.error && (
         <p className="error" role="alert">{auth.error}</p>
       )}

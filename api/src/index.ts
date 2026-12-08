@@ -1,3 +1,4 @@
+import { knownDevicesRouter } from './routes/knownDevices.js';
 import 'dotenv/config';
 import express from 'express';
 import { audioRouter } from './routes/audio.js';
@@ -69,6 +70,7 @@ app.use('/api', (req, res, next) => {
 
 app.use('/api/auth/google', googleRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/profile', knownDevicesRouter);
 app.use('/api/profile', profileRouter);
 app.use('/api/friends', friendsRouter);
 app.use('/api/events', eventInvitationsRouter);

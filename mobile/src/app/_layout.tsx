@@ -1,3 +1,4 @@
+import KnownDeviceRegistration from '../features/profile/KnownDeviceRegistration'
 import { Platform } from 'react-native'
 import Constants from 'expo-constants'
 import { configureMobileLogging } from '../lib/api'
@@ -16,6 +17,7 @@ export default function RootLayout() {
         contentStyle: { backgroundColor: theme.background }
       }} />
       <NearbyEvents />
+      <KnownDeviceRegistration />
     </SessionProvider>
   )
 }
