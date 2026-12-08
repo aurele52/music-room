@@ -113,17 +113,51 @@ if root.exists() and not root_env.get("DB_PASSWORD"):
         "Ajoute DB_PASSWORD dans le .env racine existant"
     )
 
-google_id = (
-    api_env.get("GOOGLE_CLIENT_ID")
-    or read_env(web).get("VITE_GOOGLE_CLIENT_ID")
-    or read_env(mobile).get(
-        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID"
-    )
-    or ""
-)
+# Configuration Google commune aux trois applications.
+TEST_GOOGLE_ID = "music-room-test.apps.googleusercontent.com"
 
-if google_id == "YOUR_GOOGLE_CLIENT_ID":
-    google_id = ""
+google_files = [
+    (api, "GOOGLE_CLIENT_ID"),
+    (web, "VITE_GOOGLE_CLIENT_ID"),
+    (mobile, "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID")
+]
+
+placeholders = {
+    "",
+    "YOUR_GOOGLE_CLIENT_ID",
+    TEST_GOOGLE_ID
+}
+
+google_ids = {
+    read_env(path).get(key, "")
+    for path, key in google_files
+} - placeholders
+
+if len(google_ids) > 1:
+    raise SystemExit(
+        "ERREUR : identifiants Google incoherents"
+    )
+
+google_id = next(iter(google_ids), "")
+
+if not google_id:
+    import sys
+
+    if sys.stdin.isatty():
+        google_id = input(
+            "Google Client ID (Entree pour les tests locaux) : "
+        ).strip()
+
+if google_id:
+    import re
+
+    if not re.fullmatch(
+        r"[a-zA-Z0-9._-]+[.]apps[.]googleusercontent[.]com",
+        google_id
+    ):
+        raise SystemExit("Google Client ID invalide")
+
+backend_google_id = google_id or TEST_GOOGLE_ID
 
 create_env(
     root,
@@ -137,7 +171,7 @@ create_env(
              f"musicroom:{quote(password, safe='')}@")
     .replace("REPLACE_WITH_RANDOM_SECRET",
              secrets.token_hex(48))
-    .replace("YOUR_GOOGLE_CLIENT_ID", google_id)
+    .replace("YOUR_GOOGLE_CLIENT_ID", backend_google_id)
 )
 
 create_env(
@@ -153,7 +187,32 @@ create_env(
 )
 
 print()
+# Completer les fichiers existants sans remplacer
+# un véritable identifiant Google.
+for path, key in google_files:
+    value = backend_google_id if path == api else google_id
+
+    current = read_env(path).get(key, "")
+
+    if current not in placeholders:
+        continue
+
+    if not value:
+        continue
+
+    lines = path.read_text().splitlines()
+
+    lines = [
+        line for line in lines
+        if not line.strip().startswith(key + "=")
+    ]
+
+    lines.append(f"{key}={value}")
+    path.write_text("\n".join(lines) + "\n")
+
+    print(f"CONFIGURE : {path} ({key})")
+
 print("Configuration locale terminee.")
 print("Adresse mobile par defaut : emulateur Android.")
 if not google_id:
-    print("Google OAuth reste a configurer manuellement.")
+    print("Identifiant Google fictif utilise pour les tests backend.")
