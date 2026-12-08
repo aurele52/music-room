@@ -1,3 +1,6 @@
+import { useCatalogLibrary } from '../features/profile/useCatalogLibrary'
+import KnownDeviceRegistration from '../features/profile/KnownDeviceRegistration'
+import ServerSettings from '../features/auth/ServerSettings'
 import { useAuth } from '../features/auth/useAuth';
 import AuthPage from '../features/auth/AuthPage';
 import AppLayout from './AppLayout';
@@ -14,6 +17,7 @@ import '../styles/layout.css';
 
 export default function App() {
   const auth = useAuth();
+  useCatalogLibrary(auth.token, auth.user?.id);
   const { page, navigate } = useNavigation();
 
   if (auth.checking) {
@@ -26,7 +30,12 @@ export default function App() {
   }
 
   if (!auth.user || auth.mode === 'verify' || auth.mode === 'reset') {
-    return <AuthPage auth={auth} />;
+    return (
+      <>
+        <AuthPage auth={auth} />
+        {auth.mode === 'login' && <ServerSettings />}
+      </>
+    );
   }
 
   return (
@@ -39,6 +48,8 @@ export default function App() {
         auth.logout();
       }}
     >
+      <KnownDeviceRegistration token={auth.token} />
+
       {auth.error && (
         <p className="error" role="alert">{auth.error}</p>
       )}

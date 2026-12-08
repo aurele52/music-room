@@ -1,5 +1,7 @@
 import { Router } from 'express'
-import { findCatalogTrackById } from '../services/musicCatalog.js'
+import {
+  CatalogError, selectCatalogTrack, rememberCatalogTrack
+} from '../services/externalAudio.js'
 import {
   isVoteTimeAllowed,
   isVoteLocationAllowed,
@@ -112,6 +114,7 @@ tracksRouter.get('/events/:eventId', async (req, res) => {
       where: { eventId },
       select: {
         id: true,
+        catalogTrackId: true,
         title: true,
         artist: true,
         createdAt: true,
@@ -136,6 +139,7 @@ tracksRouter.get('/events/:eventId', async (req, res) => {
 
     const ranking = tracks.map((track) => ({
       id: track.id,
+      catalogTrackId: track.catalogTrackId,
       title: track.title,
       artist: track.artist,
       createdAt: track.createdAt,
@@ -179,20 +183,20 @@ tracksRouter.post('/events/:eventId', async (req, res) => {
     return
   }
 
-  const selected = findCatalogTrackById(
-    req.body?.catalogTrackId
-  )
-
-  if (!selected) {
-    res.status(400).json({
-      error: 'Morceau du catalogue obligatoire'
-    })
-    return
-  }
-
-  const { title, artist } = selected
-
   try {
+    const selected = await selectCatalogTrack(
+      req.body?.catalogTrackId, userId
+    )
+
+    if (!selected) {
+      res.status(400).json({
+        error: 'Morceau du catalogue obligatoire'
+      })
+      return
+    }
+
+    const { title, artist } = selected
+
     const track = await prisma.$transaction(async (tx) => {
       await lockEventMusic(tx, eventId)
 
@@ -260,15 +264,19 @@ tracksRouter.post('/events/:eventId', async (req, res) => {
         )
       }
 
+      await rememberCatalogTrack(tx, selected)
+
       return tx.eventTrack.create({
         data: {
           eventId,
           proposerId: userId,
+          catalogTrackId: selected.id,
           title,
           artist
         },
         select: {
           id: true,
+          catalogTrackId: true,
           title: true,
           artist: true,
           proposerId: true,
@@ -280,7 +288,7 @@ tracksRouter.post('/events/:eventId', async (req, res) => {
     void notifyTracksChanged(eventId)
     res.status(201).json({ track })
   } catch (error) {
-    if (error instanceof TrackCreationError) {
+    if (error instanceof TrackCreationError || error instanceof CatalogError) {
       res.status(error.status).json({ error: error.message })
       return
     }
@@ -381,6 +389,18 @@ tracksRouter.post('/:trackId/vote', async (req, res) => {
       // POST : verrou avant relecture des droits.
       await lockEventMusic(tx, track.eventId)
 
+      // Le morceau a pu etre supprime avant le verrou.
+      const currentTrack = await tx.eventTrack.findUnique({
+        where: { id: trackId },
+        select: { id: true }
+      })
+
+      if (!currentTrack) {
+        throw new VoteWriteError(
+          404, 'Morceau introuvable'
+        )
+      }
+
       const access = await eventAccess(
         track.eventId, userId, tx
       )
@@ -465,6 +485,18 @@ tracksRouter.delete('/:trackId/vote', async (req, res) => {
     await prisma.$transaction(async (tx) => {
       // DELETE : verrou avant relecture des droits.
       await lockEventMusic(tx, track.eventId)
+
+      // Le morceau a pu etre supprime avant le verrou.
+      const currentTrack = await tx.eventTrack.findUnique({
+        where: { id: trackId },
+        select: { id: true }
+      })
+
+      if (!currentTrack) {
+        throw new VoteWriteError(
+          404, 'Morceau introuvable'
+        )
+      }
 
       const access = await eventAccess(
         track.eventId, userId, tx

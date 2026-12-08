@@ -175,14 +175,13 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
         `/playlists/${playlistId}/items`,
         b,
         {
-          title: ' Starlight ',
-          artist: ' Muse '
+          catalogTrackId: 'blue-horizon', title: 'Blue Horizon', artist: 'Music Room'
         }
       )
 
       assert.equal(result.status, 201)
-      assert.equal(result.body.item.title, 'Starlight')
-      assert.equal(result.body.item.artist, 'Muse')
+      assert.equal(result.body.item.title, 'Blue Horizon')
+      assert.equal(result.body.item.artist, 'Music Room')
       assert.equal(result.body.item.position, 0)
       assert.equal(result.body.item.addedById, bob.id)
 
@@ -195,8 +194,7 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
         `/playlists/${playlistId}/items`,
         a,
         {
-          title: 'One More Time',
-          artist: 'Daft Punk'
+          catalogTrackId: 'midnight-groove', title: 'Midnight Groove', artist: 'Music Room'
         }
       )
 
@@ -205,8 +203,7 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
         `/playlists/${playlistId}/items`,
         a,
         {
-          title: 'Around the World',
-          artist: 'Daft Punk'
+          catalogTrackId: 'summer-night', title: 'Summer Night', artist: 'Music Room'
         }
       )
 
@@ -253,8 +250,7 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
         `/playlists/${playlistId}/items`,
         c,
         {
-          title: 'Forbidden Song',
-          artist: 'Forbidden Artist'
+          catalogTrackId: 'neon-city', title: 'Neon City', artist: 'Music Room'
         }
       )
 
@@ -451,8 +447,7 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
         `/playlists/${playlistId}/items`,
         c,
         {
-          title: 'Another Song',
-          artist: 'Another Artist'
+          catalogTrackId: 'morning-light', title: 'Morning Light', artist: 'Music Room'
         }
       )
 
@@ -463,8 +458,7 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
       const removed = await prisma.playlistItem.deleteMany({
         where: {
           playlistId,
-          title: 'Another Song',
-          artist: 'Another Artist'
+          catalogTrackId: 'morning-light', title: 'Morning Light', artist: 'Music Room'
         }
       })
 
@@ -511,8 +505,11 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
             `/playlists/${playlistId}/items`,
             a,
             {
-              title: `Concurrent Song ${index}`,
-              artist: 'Concurrent Artist'
+              catalogTrackId: [
+                'blue-horizon', 'morning-light',
+                'neon-city', 'cosmic-journey',
+                'deep-pulse', 'golden-sunset'
+              ][index]
             }
           )
         )
@@ -536,6 +533,23 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
     })
 
     await t.test('Limite de 100 sous concurrence', async () => {
+      await prisma.user.update({
+        where: { id: alice.id },
+        data: { subscription: 'PREMIUM' }
+      })
+
+      await prisma.externalCatalogTrack.createMany({
+        data: Array.from({ length: 6 }, (_, index) => ({
+          id: `wikimedia-90000000010${index}`,
+          title: `Limite Song ${index}`,
+          artist: 'Limite Artist',
+          license: 'CC0',
+          size: 2822444,
+          sourceUrl: 'https://commons.wikimedia.org/',
+          audioUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/70/Emotional_piano.wav'
+        })),
+        skipDuplicates: true
+      })
       const count = await prisma.playlistItem.count({
         where: { playlistId }
       })
@@ -557,8 +571,7 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
             `/playlists/${playlistId}/items`,
             a,
             {
-              title: `Limite Song ${index}`,
-              artist: 'Limite Artist'
+              catalogTrackId: `wikimedia-90000000010${index}`
             }
           )
         )
@@ -580,6 +593,11 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
       })
 
       assert.equal(finalCount, 100)
+
+      await prisma.user.update({
+        where: { id: alice.id },
+        data: { subscription: 'FREE' }
+      })
     })
 
     await t.test('Permissions individuelles des playlists', async (t) => {
@@ -614,8 +632,7 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
       const policies = `${resource}/policies`
 
       const draft = {
-        title: 'Starlight',
-        artist: 'Muse'
+        catalogTrackId: 'blue-horizon', title: 'Blue Horizon', artist: 'Music Room'
       }
 
       async function setPolicies(visibility, editPolicy) {
@@ -684,7 +701,7 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
       await t.test('Licence restrictive : mutations refusees', async () => {
         const added = await request(
           'POST', `${resource}/items`, c,
-          { title: 'Another Song', artist: 'Muse' }
+          { catalogTrackId: 'midnight-groove', title: 'Midnight Groove', artist: 'Music Room' }
         )
 
         assert.equal(added.status, 403)
@@ -749,8 +766,7 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
         const result = await request(
           'POST', `${resource}/items`, b,
           {
-            title: 'Offline Song',
-            artist: 'Offline Artist',
+            catalogTrackId: 'deep-pulse', title: 'Deep Pulse', artist: 'Music Room',
             offline: {
               eventId: room.id,
               baseRevision: playlist.revision
@@ -773,8 +789,7 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
         const result = await request(
           'POST', `${resource}/items`, b,
           {
-            title: 'Offline Song',
-            artist: 'Offline Artist',
+            catalogTrackId: 'deep-pulse', title: 'Deep Pulse', artist: 'Music Room',
             offline: {
               eventId: room.id,
               baseRevision: before.revision
@@ -800,8 +815,7 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
         `/playlists/${playlistId}/items`,
         a,
         {
-          title: 'Late Song',
-          artist: 'Late Artist'
+          catalogTrackId: 'electric-dreams', title: 'Electric Dreams', artist: 'Music Room'
         }
       )
 
@@ -842,6 +856,16 @@ test('Music Playlist Editor - API et concurrence', async (t) => {
   } finally {
     await prisma.user.deleteMany({
       where: { id: { in: userIds } }
+    })
+
+    await prisma.externalCatalogTrack.deleteMany({
+      where: {
+        id: {
+          in: Array.from({ length: 6 }, (_, index) =>
+            `wikimedia-90000000010${index}`
+          )
+        }
+      }
     })
 
     await prisma.$disconnect()

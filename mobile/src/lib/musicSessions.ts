@@ -21,6 +21,7 @@ export interface MusicSessionItem {
 }
 
 export interface MusicSession {
+  sourcePlaylistId?: string | null
   id: string
   eventId: string
   state: MusicSessionState
@@ -88,14 +89,17 @@ export async function fetchMusicSession(
 
 export async function startMusicSession(
   eventId: string,
-  token: string
+  token: string,
+  playlistId?: string
 ): Promise<MusicSession> {
   const result = await api<{ session: MusicSession }>(
     `/sessions/events/${requireId(eventId)}/start`,
     {
       method: 'POST',
       token,
-      body: {}
+      body: playlistId === undefined
+        ? {}
+        : { playlistId: requireId(playlistId) }
     }
   )
 

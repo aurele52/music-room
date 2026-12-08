@@ -294,7 +294,7 @@ test('Music Room - session musicale en direct', async (t) => {
       )
     })
 
-    await t.test('Ancien démarrage par playlist refusé', async () => {
+    await t.test('Démarrage par playlist inexistante refusé', async () => {
       const before = (await read(a)).body.session
 
       const rejected = await request(
@@ -304,7 +304,7 @@ test('Music Room - session musicale en direct', async (t) => {
         { playlistId: randomUUID() }
       )
 
-      assert.equal(rejected.status, 400)
+      assert.equal(rejected.status, 404)
       assert.deepEqual(
         (await read(a)).body.session,
         before
@@ -454,6 +454,247 @@ test('Music Room - session musicale en direct', async (t) => {
       assert.deepEqual(stored.body.session, current)
     })
 
+    await t.test('Lecture collaborative avec proprietaire', async () => {
+      const collaborative = await prisma.event.create({
+        data: {
+          organizerId: alice.id,
+          title: 'Lecture collaborative',
+          startsAt: new Date(Date.now() - 60000),
+          endsAt: new Date(Date.now() + 3600000),
+          visibility: 'PUBLIC',
+          editPolicy: 'PUBLIC'
+        }
+      })
+
+      const playlistRoute =
+        `/playlists/events/${collaborative.id}`
+
+      const sessionRoute =
+        `/sessions/events/${collaborative.id}`
+
+      await prisma.eventInvitation.create({
+        data: {
+          eventId: collaborative.id,
+          userId: bob.id,
+          status: 'ACCEPTED'
+        }
+      })
+
+      // Bob est le createur, Alice l'organisatrice.
+      const created = await request(
+        'POST', playlistRoute, b,
+        {
+          title: 'Playlist collaborative',
+          visibility: 'PRIVATE',
+          editPolicy: 'INVITED_ONLY'
+        }
+      )
+
+      assert.equal(created.status, 201)
+
+      const playlist = created.body.playlist
+      assert.equal(playlist.ownerId, bob.id)
+
+      const path = `/playlists/${playlist.id}`
+
+      async function list(auth) {
+        const response = await request(
+          'GET', playlistRoute, auth
+        )
+
+        assert.equal(response.status, 200)
+
+        return response.body.playlists
+      }
+
+      assert.equal((await list(c)).length, 0)
+      assert.equal((await list(b))[0].canManage, true)
+
+      assert.equal(
+        (await request('PATCH', `${path}/policies`, c, {
+          visibility: 'PUBLIC',
+          editPolicy: 'PUBLIC'
+        })).status,
+        404
+      )
+
+      async function add(title) {
+        const result = await request(
+          'POST', `${path}/items`, b,
+          {
+            catalogTrackId: ({
+              'Blue Horizon': 'blue-horizon',
+              'Midnight Groove': 'midnight-groove',
+              'Summer Night': 'summer-night',
+              'Morning Light': 'morning-light',
+              'Neon City': 'neon-city',
+              'Cosmic Journey': 'cosmic-journey',
+              'Deep Pulse': 'deep-pulse',
+              'Golden Sunset': 'golden-sunset',
+              'Electric Dreams': 'electric-dreams'
+            })[title]
+          }
+        )
+
+        assert.equal(result.status, 201)
+        return result.body.item
+      }
+
+      const first = await add('Blue Horizon')
+      const second = await add('Summer Night')
+      const third = await add('Morning Light')
+
+      const startBody = { playlistId: playlist.id }
+
+      assert.equal(
+        (await request(
+          'POST', `${sessionRoute}/start`, b, startBody
+        )).status,
+        403
+      )
+
+      const prepared = await request(
+        'POST', `${sessionRoute}/start`, a, startBody
+      )
+
+      assert.equal(prepared.status, 201)
+
+      let live = prepared.body.session
+
+      assert.equal(live.sourcePlaylistId, playlist.id)
+
+      assert.deepEqual(
+        live.items.map(item => item.title),
+        ['Blue Horizon', 'Summer Night', 'Morning Light']
+      )
+
+      // Charlie ne doit pas voir une session privee.
+      const hidden = await request('GET', sessionRoute, c)
+      assert.equal(hidden.status, 200)
+      assert.equal(hidden.body.session, null)
+
+      async function command(action) {
+        const result = await request(
+          'POST', `${sessionRoute}/control`, a,
+          { action, revision: live.revision }
+        )
+
+        assert.equal(result.status, 200)
+        live = result.body.session
+      }
+
+      await command('play')
+
+      const originalItem = live.items[0].id
+      const originalRevision = live.revision
+
+      // Bob modifie sa playlist pendant la lecture.
+      const policies = await request(
+        'PATCH', `${path}/policies`, b,
+        {
+          visibility: 'PUBLIC',
+          editPolicy: 'INVITED_ONLY'
+        }
+      )
+
+      assert.equal(policies.status, 200)
+
+      const publicView = await request('GET', sessionRoute, c)
+
+      assert.equal(publicView.status, 200)
+      assert.ok(publicView.body.session)
+      assert.equal(publicView.body.canControl, false)
+
+      assert.equal(
+        (await list(c))[0].canManage,
+        false
+      )
+
+      assert.equal(
+        (await request('PATCH', `${path}/policies`, c, {
+          visibility: 'PUBLIC',
+          editPolicy: 'PUBLIC'
+        })).status,
+        403
+      )
+
+      const fourth = await add('Neon City')
+
+      const listing = (await list(b))[0]
+
+      const reordered = await request(
+        'PUT', `${path}/order`, b,
+        {
+          revision: listing.revision,
+          itemIds: [
+            fourth.id, first.id, third.id, second.id
+          ]
+        }
+      )
+
+      assert.equal(reordered.status, 200)
+
+      const removed = await request(
+        'DELETE', `${path}/items/${first.id}`, b
+      )
+
+      assert.equal(removed.status, 200)
+
+      // Le morceau en cours ne doit pas changer.
+      const stillPlaying = await request(
+        'GET', sessionRoute, a
+      )
+
+      assert.equal(
+        stillPlaying.body.session.revision,
+        originalRevision
+      )
+
+      assert.equal(
+        stillPlaying.body.session.items[0].id,
+        originalItem
+      )
+
+      assert.equal(
+        stillPlaying.body.session.state,
+        'PLAYING'
+      )
+
+      // La nouvelle file doit suivre l'ordre modifie.
+      await command('ended')
+      assert.equal(
+        live.items[live.currentIndex].title,
+        'Neon City'
+      )
+
+      await command('ended')
+      assert.equal(
+        live.items[live.currentIndex].title,
+        'Morning Light'
+      )
+
+      await command('ended')
+      assert.equal(
+        live.items[live.currentIndex].title,
+        'Summer Night'
+      )
+
+      await command('ended')
+      assert.equal(live.state, 'STOPPED')
+
+      // Un visiteur ne peut pas supprimer la playlist.
+      assert.equal(
+        (await request('DELETE', path, c)).status,
+        403
+      )
+
+      // Le createur peut supprimer sa propre playlist.
+      assert.equal(
+        (await request('DELETE', path, b)).status,
+        200
+      )
+    })
+
     await t.test('Catalogue protege par authentification', async () => {
       assert.equal(
         (await request('GET', '/catalog', null)).status,
@@ -463,7 +704,7 @@ test('Music Room - session musicale en direct', async (t) => {
       const result = await request('GET', '/catalog', a)
 
       assert.equal(result.status, 200)
-      assert.equal(result.body.tracks.length, 5)
+      assert.equal(result.body.tracks.length, 9)
     })
 
     await t.test('Fichiers WAV disponibles', async () => {

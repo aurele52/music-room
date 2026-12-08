@@ -159,6 +159,23 @@ export class SessionManager {
     }
   }
 
+  // Basculer hors ligne sans supprimer le jeton
+  // ni les modifications sauvegardees localement.
+  enterOffline(): void {
+    const previous = this.state
+
+    if (previous.status !== 'authenticated') return
+
+    // Invalider les anciennes operations de session.
+    ++this.revision
+
+    this.publish({
+      status: 'error',
+      message: 'Connexion au serveur impossible',
+      offlineUserId: previous.user.id
+    })
+  }
+
   async restore(): Promise<void> {
     const revision = ++this.revision
     this.publish({ status: 'loading' })

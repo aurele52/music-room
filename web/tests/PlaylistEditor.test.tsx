@@ -3,6 +3,7 @@
 import {
   act,
   cleanup,
+  fireEvent,
   render,
   waitFor
 } from '@testing-library/react'
@@ -69,6 +70,8 @@ function makeItems(count: number) {
 function mockApi(options: {
   canEdit?: boolean
   itemCount?: number
+  organizer?: boolean
+  canManage?: boolean
 } = {}) {
   const calls: ApiCall[] = []
 
@@ -106,6 +109,10 @@ function mockApi(options: {
       return Response.json({
         playlists: [{
           id: playlistId,
+          visibility: 'PUBLIC',
+          editPolicy: 'PUBLIC',
+          canEdit: state.canEdit,
+          canManage: options.canManage,
           title: state.title,
           description: 'Playlist collaborative',
           revision: 3,
@@ -113,9 +120,19 @@ function mockApi(options: {
           items: makeItems(state.itemCount)
         }],
         canEdit: state.canEdit,
-        organizer: true,
+        organizer: options.organizer ?? true,
         finished: false
       })
+    }
+
+    if (
+      path === `/api/sessions/events/${eventId}/start` &&
+      method === 'POST'
+    ) {
+      return Response.json(
+        { session: {} },
+        { status: 201 }
+      )
     }
 
     throw new Error(
@@ -128,11 +145,12 @@ function mockApi(options: {
   return { state, calls, fetchMock }
 }
 
-function mount() {
+function mount(canPrepareSession = false) {
   return render(
     <PlaylistEditor
       eventId={eventId}
       token="session-test"
+      canPrepareSession={canPrepareSession}
       onAuthError={() => false}
     />
   )
@@ -246,5 +264,78 @@ describe('Playlist Editor - interactions React', () => {
     view.unmount()
 
     expect(realtime.subscriptions).toHaveLength(0)
+  })
+})
+
+
+describe('Droits du proprietaire et lecture', () => {
+  it('le createur non organisateur gere sa playlist', async () => {
+    mockApi({
+      organizer: false,
+      canManage: true
+    })
+
+    const view = mount(true)
+    await loaded(view.container)
+
+    expect(view.getByRole('button', {
+      name: 'Rendre privée'
+    })).toBeTruthy()
+
+    expect(view.getByRole('button', {
+      name: 'Supprimer la playlist'
+    })).toBeTruthy()
+
+    expect(view.queryByRole('button', {
+      name: 'Préparer la lecture de cette playlist'
+    })).toBeNull()
+  })
+
+  it('un collaborateur ne gere pas les permissions', async () => {
+    mockApi({
+      organizer: false,
+      canManage: false
+    })
+
+    const view = mount()
+    await loaded(view.container)
+
+    expect(view.queryByRole('button', {
+      name: 'Rendre privée'
+    })).toBeNull()
+
+    expect(view.queryByRole('button', {
+      name: 'Supprimer la playlist'
+    })).toBeNull()
+  })
+
+  it('prepare une session avec le bon identifiant', async () => {
+    const { calls } = mockApi({
+      organizer: true,
+      canManage: true
+    })
+
+    const confirmation = vi
+      .spyOn(window, 'confirm')
+      .mockReturnValue(true)
+
+    try {
+      const view = mount(true)
+      await loaded(view.container)
+
+      fireEvent.click(view.getByRole('button', {
+        name: 'Préparer la lecture de cette playlist'
+      }))
+
+      await waitFor(() => {
+        expect(calls).toContainEqual({
+          method: 'POST',
+          path: `/api/sessions/events/${eventId}/start`,
+          body: { playlistId }
+        })
+      })
+    } finally {
+      confirmation.mockRestore()
+    }
   })
 })

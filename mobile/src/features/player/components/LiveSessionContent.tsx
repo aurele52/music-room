@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import SessionPlaylistEditor from './SessionPlaylistEditor'
 import {
   ActivityIndicator,
   Text,
@@ -18,6 +20,8 @@ import { styles } from './playerStyles'
 export default function LiveSessionContent({
   state
 }: { state: LiveSessionState }) {
+  const [editing, setEditing] = useState(false)
+
   const {
     eventId,
     data,
@@ -100,6 +104,20 @@ export default function LiveSessionContent({
       <PrepareSession state={state} />
 
       <Action
+        secondary
+        label={editing
+          ? 'Fermer les playlists'
+          : 'Afficher les playlists'}
+        onPress={() => setEditing(value => !value)}
+      />
+
+      {editing ? (
+        <SessionPlaylistEditor
+          canPrepare={Boolean(data?.canControl)}
+        />
+      ) : null}
+
+      <Action
         label="Proposer des morceaux et voter"
         onPress={() => router.push({
           pathname: '/event/music',
@@ -108,7 +126,9 @@ export default function LiveSessionContent({
       />
 
       <Notice>
-        Le prochain morceau est choisi selon les votes.
+        {live?.sourcePlaylistId
+          ? 'La suite est choisie selon l’ordre actuel de la playlist.'
+          : 'Le prochain morceau est choisi selon les votes.'}
         Les morceaux du catalogue sont diffusés par le lecteur de l’organisateur.
       </Notice>
 

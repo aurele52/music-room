@@ -1,3 +1,4 @@
+import CatalogSelector from './CatalogSelector'
 import type { TrackVoteState } from '../hooks/useTrackVote'
 
 type Props = {
@@ -9,8 +10,8 @@ export default function TrackProposalForm({
   state, eventId
 }: Props) {
   const {
-    ranking, catalog, working,
-    title, setTitle, artist, setArtist, propose
+    ranking, catalog, working, choices,
+    selectedId, setSelectedId, propose
   } = state
 
   const available = catalog.filter(track =>
@@ -21,7 +22,7 @@ export default function TrackProposalForm({
   )
 
   const selected = available.find(track =>
-    track.title === title && track.artist === artist
+    track.id === selectedId
   )
 
   if (!ranking.canParticipate || ranking.finished) return null
@@ -40,32 +41,17 @@ export default function TrackProposalForm({
     >
       <h4>Proposer un morceau</h4>
 
-      <label htmlFor={`catalog-${eventId}`}>
-        Catalogue audio
-      </label>
-
-      <select
+      <CatalogSelector
         id={`catalog-${eventId}`}
-        value={selected?.id ?? ''}
-        required
+        tracks={available}
+        selectedId={selected?.id ?? ''}
+        onSelect={setSelectedId}
         disabled={working}
-        onChange={event => {
-          const track = available.find(
-            item => item.id === event.target.value
-          )
-
-          setTitle(track?.title ?? '')
-          setArtist(track?.artist ?? '')
-        }}
-      >
-        <option value="">Choisir un morceau</option>
-
-        {available.map(track => (
-          <option key={track.id} value={track.id}>
-            {track.title} — {track.artist}{track.premium ? ' — Premium' : ''}
-          </option>
-        ))}
-      </select>
+        premium={choices.premium}
+        searching={choices.searching}
+        search={choices.search}
+        error={choices.error}
+      />
 
       {available.length === 0 && (
         <p className="notice">

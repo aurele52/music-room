@@ -3,6 +3,7 @@ import { validMusicEventId } from './musicTracks'
 
 export interface PlaylistItem {
   id: string
+  catalogTrackId?: string | null
   title: string
   artist: string
   position: number
@@ -19,6 +20,8 @@ export interface PlaylistPermissions {
 }
 
 export interface MusicPlaylist {
+  ownerId?: string | null
+  canManage?: boolean
   visibility?: PlaylistPermissions['visibility']
   editPolicy?: PlaylistPermissions['editPolicy']
   canEdit?: boolean
@@ -149,6 +152,9 @@ function parseItem(value: unknown): PlaylistItem {
 
   return {
     id: item.id,
+    ...(typeof item.catalogTrackId === 'string'
+      ? { catalogTrackId: item.catalogTrackId }
+      : {}),
     title: item.title,
     artist: item.artist,
     position: item.position,
@@ -180,6 +186,15 @@ function parsePlaylist(value: unknown): MusicPlaylist {
       playlist.canEdit !== undefined &&
       typeof playlist.canEdit !== 'boolean'
     ) ||
+    (
+      playlist.ownerId !== undefined &&
+      playlist.ownerId !== null &&
+      typeof playlist.ownerId !== 'string'
+    ) ||
+    (
+      playlist.canManage !== undefined &&
+      typeof playlist.canManage !== 'boolean'
+    ) ||
     typeof playlist.revision !== 'number' ||
     !Number.isSafeInteger(playlist.revision) ||
     playlist.revision < 0 ||
@@ -202,6 +217,12 @@ function parsePlaylist(value: unknown): MusicPlaylist {
     ...(playlist.canEdit === undefined
       ? {}
       : { canEdit: playlist.canEdit }),
+    ...(playlist.ownerId === undefined
+      ? {}
+      : { ownerId: playlist.ownerId }),
+    ...(playlist.canManage === undefined
+      ? {}
+      : { canManage: playlist.canManage }),
     revision: playlist.revision,
     createdAt: playlist.createdAt,
     items: playlist.items.map(parseItem)

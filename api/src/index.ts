@@ -1,6 +1,9 @@
+import swaggerUi from 'swagger-ui-express';
+import { readFileSync } from 'node:fs';
+import { knownDevicesRouter } from './routes/knownDevices.js';
 import 'dotenv/config';
 import express from 'express';
-import { fileURLToPath } from 'node:url';
+import { audioRouter } from './routes/audio.js';
 import { catalogRouter } from './routes/catalog.js';
 import { subscriptionsRouter } from './routes/subscriptions.js';
 import cors from 'cors';
@@ -69,6 +72,7 @@ app.use('/api', (req, res, next) => {
 
 app.use('/api/auth/google', googleRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/profile', knownDevicesRouter);
 app.use('/api/profile', profileRouter);
 app.use('/api/friends', friendsRouter);
 app.use('/api/events', eventInvitationsRouter);
@@ -77,14 +81,7 @@ app.use('/api/events', eventsRouter);
 app.use('/api/catalog', catalogRouter);
 app.use('/api/subscription', subscriptionsRouter);
 
-app.use('/api/audio', express.static(
-  fileURLToPath(new URL('../audio/', import.meta.url)),
-  {
-    index: false,
-    redirect: false,
-    dotfiles: 'deny'
-  }
-));
+app.use('/api/audio', audioRouter);
 
 app.use('/api/tracks', tracksRouter);
 app.use('/api/playlists', playlistsRouter);
@@ -115,6 +112,29 @@ app.get('/api/health', async (_req, res) => {
     });
   }
 });
+
+// Documentation Swagger.
+const swaggerDocument = JSON.parse(
+  readFileSync(
+    new URL('../../docs/openapi.json', import.meta.url),
+    'utf8'
+  )
+);
+
+app.get('/api/openapi.json', (_req, res) => {
+  res.json(swaggerDocument);
+});
+
+app.use(
+  '/api/docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerDocument, {
+    swaggerOptions: {
+      persistAuthorization: false,
+      validatorUrl: null
+    }
+  })
+);
 
 // Salons événementiels authentifiés.
 setupRealtime(io);

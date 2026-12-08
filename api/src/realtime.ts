@@ -1,6 +1,6 @@
 import type { Server } from 'socket.io'
 import { prisma } from './db.js'
-import { verifySession } from './services/session.js'
+import { resolveAuthenticatedUser } from './services/authenticatedUser.js'
 
 let realtime: Server | null = null
 
@@ -23,22 +23,13 @@ function userRoom(userId: string): string {
   return `user:${userId}:friends`
 }
 
-async function authenticatedUser(token: unknown): Promise<string | null> {
+async function authenticatedUser(
+  token: unknown
+): Promise<string | null> {
   if (typeof token !== 'string') return null
 
   try {
-    const session = verifySession(token)
-
-    const user = await prisma.user.findUnique({
-      where: { id: session.userId },
-      select: { tokenVersion: true }
-    })
-
-    if (!user || user.tokenVersion !== session.tokenVersion) {
-      return null
-    }
-
-    return session.userId
+    return await resolveAuthenticatedUser(token)
   } catch {
     return null
   }

@@ -12,6 +12,7 @@ const uuid =
 export interface PlaylistItemDraft {
   title: string
   artist: string
+  catalogTrackId?: string
 }
 
 function requireId(id: string): string {
@@ -50,7 +51,10 @@ export function buildPlaylistItemDraft(
 ): PlaylistItemDraft {
   return {
     title: cleanText(draft.title, 2, 150, 'Titre'),
-    artist: cleanText(draft.artist, 2, 120, 'Artiste')
+    artist: cleanText(draft.artist, 2, 120, 'Artiste'),
+    ...(draft.catalogTrackId
+      ? { catalogTrackId: draft.catalogTrackId }
+      : {})
   }
 }
 
@@ -65,13 +69,26 @@ export function canManagePlaylistItems(
 }
 
 /**
- * Suppression de playlist limitée à l'organisateur
+ * Suppression autorisée au créateur ou à l'organisateur
  * dans l'interface. L'API reste l'autorité finale.
  */
 export function canDeleteMusicPlaylist(
-  listing: PlaylistListing
+  listing: PlaylistListing,
+  playlistId?: string
 ): boolean {
-  return canManagePlaylistItems(listing) && listing.organizer
+  if (!canManagePlaylistItems(listing)) return false
+
+  // Compatibilite avec les anciens appels.
+  if (playlistId === undefined) return listing.organizer
+
+  const playlist = listing.playlists.find(
+    candidate => candidate.id === playlistId
+  )
+
+  return Boolean(
+    playlist &&
+    (playlist.canManage ?? listing.organizer)
+  )
 }
 
 /**
@@ -97,7 +114,7 @@ export function canChangePlaylistPermissions(
   playlistId: string
 ): boolean {
   return (
-    listing.organizer &&
+    canDeleteMusicPlaylist(listing, playlistId) &&
     canEditPlaylistItems(listing, playlistId)
   )
 }

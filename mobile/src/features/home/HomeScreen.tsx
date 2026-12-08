@@ -1,3 +1,4 @@
+import ServerSettings from '../auth/components/ServerSettings'
 import { OfflineHome } from '../offline/OfflineHome'
 import { Redirect } from 'expo-router'
 import { ActivityIndicator, View } from 'react-native'
@@ -40,6 +41,7 @@ export default function Index() {
         subtitle="Impossible de vérifier la session enregistrée."
       >
         <Notice error>{session.message}</Notice>
+        <ServerSettings />
         <Action
           label="Réessayer"
           onPress={() => { void restore() }}

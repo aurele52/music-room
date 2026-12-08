@@ -32,6 +32,8 @@ model User {
   friendshipsLow   Friendship[]      @relation("FriendshipLow")
   friendshipsHigh  Friendship[]      @relation("FriendshipHigh")
   playlistItems    PlaylistItem[]
+  knownDevices     KnownDevice[]
+  ownedPlaylists   EventPlaylist[]
 }
 
 model AuthToken {
@@ -145,6 +147,7 @@ model EventInvitation {
 
 // Morceau proposé dans un événement Music Track Vote.
 model EventTrack {
+  catalogTrackId String?
   id         String   @id @default(uuid())
   eventId    String
   proposerId String
@@ -179,6 +182,7 @@ model TrackVote {
 model EventPlaylist {
   id          String            @id @default(uuid())
   eventId     String
+  ownerId     String?
   title       String
   description String            @default("")
   visibility  EventVisibility   @default(PUBLIC)
@@ -189,12 +193,15 @@ model EventPlaylist {
 
   event Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
   items PlaylistItem[]
+  owner User? @relation(fields: [ownerId], references: [id], onDelete: SetNull)
 
+  @@index([ownerId])
   @@index([eventId, createdAt])
 }
 
 // Morceau ordonné dans une playlist.
 model PlaylistItem {
+  catalogTrackId String?
   id         String   @id @default(uuid())
   playlistId String
   addedById  String
@@ -221,6 +228,7 @@ enum MusicSessionState {
 model MusicSession {
   id           String            @id @default(uuid())
   eventId      String            @unique
+  sourcePlaylistId String?
   state        MusicSessionState @default(PAUSED)
   currentIndex Int               @default(0)
   revision     Int               @default(0)
@@ -232,6 +240,7 @@ model MusicSession {
 }
 
 model MusicSessionItem {
+  catalogTrackId String?
   sourceTrackId String?
   id            String  @id @default(uuid())
   sessionId     String
@@ -255,4 +264,36 @@ enum MusicAccessPolicy {
 enum SubscriptionPlan {
   FREE
   PREMIUM
+}
+
+
+// Installations connues : aucune valeur d'authentification.
+model KnownDevice {
+  id             String   @id @default(uuid())
+  userId         String
+  installationId String
+  platform       String
+  label          String
+  version        String   @default("")
+  firstSeenAt    DateTime @default(now())
+  lastSeenAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, installationId])
+  @@index([userId, lastSeenAt])
+}
+
+
+// Metadonnees des morceaux externes selectionnes.
+// Aucun contenu audio stocke dans PostgreSQL.
+model ExternalCatalogTrack {
+  id        String @id
+  title     String
+  artist    String
+  sourceUrl String
+  audioUrl  String
+  license   String
+  size      Int
+  createdAt DateTime @default(now())
 }

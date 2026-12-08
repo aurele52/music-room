@@ -1,3 +1,4 @@
+import KnownDevices from './KnownDevices'
 import SubscriptionSettings from '../../subscription/SubscriptionSettings'
 import { Screen } from '../../../ui/Screen'
 import { Action, Notice } from '../../../ui/Controls'
@@ -53,6 +54,10 @@ export default function ProfileContent({
       {error ? <Notice error>{error}</Notice> : null}
       {message ? <Notice>{message}</Notice> : null}
 
+
+      {token ? (
+        <KnownDevices key={token} token={token} />
+      ) : null}
 
       <ProfileAccountActions state={state} />
 

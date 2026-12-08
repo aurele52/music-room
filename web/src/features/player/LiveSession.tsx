@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import PlaylistEditor from '../playlists/PlaylistEditor'
 import { EventShare } from '../events/sharing/EventShare'
 import SessionControls from './components/SessionControls'
 import { useLiveSession } from './hooks/useLiveSession'
@@ -15,6 +17,7 @@ export default function LiveSession(props: Props) {
 
 function SessionContent(props: Props) {
   const state = useLiveSession(props)
+  const [editing, setEditing] = useState(false)
   const { eventId } = props
   const { data, session, loading, error, disabled, start } = state
 
@@ -43,8 +46,27 @@ function SessionContent(props: Props) {
 
       <SessionControls state={state} />
 
+      <button
+        type="button"
+        className="secondary"
+        onClick={() => setEditing(value => !value)}
+      >
+        {editing
+          ? 'Fermer les playlists'
+          : 'Afficher les playlists'}
+      </button>
+
+      {editing && (
+        <PlaylistEditor
+          {...props}
+          canPrepareSession={data.canControl}
+        />
+      )}
+
       <p className="notice">
-        Le prochain morceau est choisi selon les votes.
+        {session?.sourcePlaylistId
+          ? 'La suite suit l’ordre actuel de la playlist.'
+          : 'Le prochain morceau est choisi selon les votes.'}
         Les morceaux du catalogue sont diffusés sur le lecteur de l’organisateur.
       </p>
     </section>

@@ -120,14 +120,26 @@ if ss -ltn | grep -q ':3199 '; then
 fi
 
 API_PID=""
+AUDIO_TEST_DIR=""
 
 cleanup() {
     if [ -n "$API_PID" ]; then
         kill "$API_PID" 2>/dev/null || true
         wait "$API_PID" 2>/dev/null || true
     fi
+    if [ -n "$AUDIO_TEST_DIR" ]; then
+        rm -rf -- "$AUDIO_TEST_DIR"
+    fi
 }
 trap cleanup EXIT
+
+# Les tests ne dependent pas du reseau Wikimedia.
+AUDIO_TEST_DIR="$(mktemp -d)"
+export MUSIC_ROOM_EXTERNAL_AUDIO_DIR="$AUDIO_TEST_DIR"
+
+cp api/audio/blue-horizon.wav "$AUDIO_TEST_DIR/wikimedia-900000000001.wav"
+cp api/audio/midnight-groove.wav "$AUDIO_TEST_DIR/wikimedia-900000000002.wav"
+
 
 echo
 echo "===== DEMARRAGE API TEST ====="
@@ -180,5 +192,14 @@ echo "===== TEST CLIENT MOBILE / SOCKET.IO REEL ====="
 )
 
 echo
+
+echo
+echo "===== TEST OFFLINE PLAYLIST GUARD ====="
+
+(
+    cd api
+    pnpm exec tsx --test tests/offlinePlaylistGuard.test.ts
+)
+
 echo "===== VALIDATION TERMINEE ====="
 echo "Les tests ont utilise musicroom_test"

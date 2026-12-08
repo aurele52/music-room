@@ -5,10 +5,7 @@ import {
   fetchMusicTracks,
   type MusicTrackListing
 } from '../../../lib/musicTracks'
-import {
-  fetchMusicCatalog,
-  type CatalogTrack
-} from '../../../lib/musicCatalog'
+import { useCatalogChoices } from '../../../lib/useCatalogChoices'
 import { errorMessage } from '../../../lib/api'
 import { subscribeEventRealtime } from '../../../lib/eventRealtime'
 import { subscribeForegroundRefresh } from '../../../lib/foregroundRefresh'
@@ -37,8 +34,9 @@ export function useTrackVoteData() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const [catalog, setCatalog] = useState<CatalogTrack[]>([])
-  const [catalogError, setCatalogError] = useState('')
+  const choices = useCatalogChoices(token)
+  const catalog = choices.tracks
+  const catalogError = choices.error
   const [selectedId, setSelectedId] = useState('')
 
   const availableTracks = catalog.filter(track =>
@@ -69,20 +67,10 @@ export function useTrackVoteData() {
     setError('')
 
     try {
-      const [result, catalogResult] = await Promise.all([
-        fetchMusicTracks(eventId, token),
-        fetchMusicCatalog(token)
-          .then(tracks => ({ tracks, error: '' }))
-          .catch(failure => ({
-            tracks: [] as CatalogTrack[],
-            error: errorMessage(failure)
-          }))
-      ])
+      const result = await fetchMusicTracks(eventId, token)
 
       if (current()) {
         setListing(result)
-        setCatalog(catalogResult.tracks)
-        setCatalogError(catalogResult.error)
       }
     } catch (failure) {
       if (current()) {
@@ -127,9 +115,7 @@ export function useTrackVoteData() {
               asyncFence.invalidate()
               setBusy(false)
               setListing(null)
-              setCatalog([])
               setSelectedId('')
-              setCatalogError('')
               setError('')
               setMessage('')
               setLoading(true)
@@ -161,6 +147,7 @@ export function useTrackVoteData() {
     message,
     setMessage,
     catalogError,
+    choices,
     availableTracks,
     selectedTrack,
     selectedId,

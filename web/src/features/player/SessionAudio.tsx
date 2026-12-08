@@ -1,3 +1,6 @@
+import {
+  apiUrl
+} from '../../services/serverConfiguration'
 import { useEffect, useRef, useState } from 'react'
 
 type Props = {
@@ -42,7 +45,7 @@ export default function SessionAudio({
     <>
       <audio
         ref={audio}
-        src={url}
+        src={apiUrl(url)}
         preload="metadata"
         onEnded={() => {
           if (playing) onEnded()

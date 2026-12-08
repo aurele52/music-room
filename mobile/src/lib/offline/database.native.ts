@@ -1,3 +1,5 @@
+import type { CatalogLibrary } from '../catalogLibrary'
+import { serverStorageSuffix } from '../api'
 import { queueSyncMigrations } from './syncState'
 import {
   QUEUE_SCHEMA,
@@ -19,7 +21,7 @@ let opening: Promise<SQLite.SQLiteDatabase> | undefined
 
 async function initialize() {
   const db = await SQLite.openDatabaseAsync(
-    'musicroom-offline.db'
+    `musicroom-offline${serverStorageSuffix()}.db`
   )
 
   await db.execAsync(`
@@ -31,6 +33,14 @@ async function initialize() {
       payload TEXT NOT NULL,
       expires_at INTEGER NOT NULL,
       PRIMARY KEY (user_id, event_id)
+    );
+  `)
+
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS catalog_library (
+      user_id TEXT PRIMARY KEY,
+      payload TEXT NOT NULL,
+      updated_at INTEGER NOT NULL
     );
   `)
 
@@ -128,6 +138,11 @@ export async function clearUserCache(
     'DELETE FROM playlist_cache WHERE user_id = ?',
     userId
   )
+
+  await db.runAsync(
+    'DELETE FROM catalog_library WHERE user_id = ?',
+    userId
+  )
 }
 
 export async function listSnapshots(
@@ -222,4 +237,48 @@ export async function rebasePendingOperation(
     oldRevision,
     newRevision
   )
+}
+
+
+export async function saveCatalogLibrary(
+  library: CatalogLibrary
+): Promise<void> {
+  const db = await database()
+
+  await db.runAsync(
+    `INSERT INTO catalog_library
+      (user_id, payload, updated_at)
+      VALUES (?, ?, ?)
+      ON CONFLICT(user_id) DO UPDATE SET
+        payload = excluded.payload,
+        updated_at = excluded.updated_at`,
+    library.userId,
+    JSON.stringify(library),
+    Date.now()
+  )
+}
+
+export async function loadCatalogLibrary(
+  userId: string
+): Promise<CatalogLibrary | null> {
+  const db = await database()
+
+  const row = await db.getFirstAsync<{
+    payload: string
+  }>(
+    `SELECT payload FROM catalog_library
+      WHERE user_id = ? AND updated_at > ?`,
+    userId,
+    Date.now() - 86400000
+  )
+
+  if (!row) return null
+
+  try {
+    const value = JSON.parse(row.payload) as CatalogLibrary
+
+    return value.userId === userId ? value : null
+  } catch {
+    return null
+  }
 }

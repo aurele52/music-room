@@ -1,3 +1,4 @@
+import { useCatalogChoices } from '../../voting/hooks/useCatalogChoices'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { PlaylistItem, Playlist, Props } from '../types'
@@ -15,8 +16,8 @@ export function usePlaylists(props: Props) {
 
   const [playlistTitle, setPlaylistTitle] = useState('')
   const [playlistDescription, setPlaylistDescription] = useState('')
-  const [trackTitle, setTrackTitle] = useState('')
-  const [trackArtist, setTrackArtist] = useState('')
+  const choices = useCatalogChoices(props.token)
+  const [selectedTrackId, setSelectedTrackId] = useState('')
   const [selectedPlaylistId, setSelectedPlaylistId] = useState('')
 
   async function createPlaylist(event: FormEvent<HTMLFormElement>) {
@@ -64,21 +65,25 @@ export function usePlaylists(props: Props) {
       playlist.items.length >= 100
     ) return
 
+    const selected = choices.tracks.find(
+      track => track.id === selectedTrackId
+    )
+
+    if (!selected) return
+
     const successful = await perform(
       () => request(
         `/playlists/${selectedPlaylistId}/items`,
         'POST',
         {
-          title: trackTitle,
-          artist: trackArtist
+          catalogTrackId: selected.id
         }
       ),
       'Morceau ajouté.'
     )
 
     if (successful) {
-      setTrackTitle('')
-      setTrackArtist('')
+      setSelectedTrackId('')
     }
   }
 
@@ -116,8 +121,38 @@ export function usePlaylists(props: Props) {
     )
   }
 
+  function canManagePlaylist(playlist: Playlist): boolean {
+    return (
+      data.canEdit &&
+      !data.finished &&
+      (playlist.canManage ?? data.organizer)
+    )
+  }
+
+  async function startPlaylist(playlist: Playlist) {
+    if (
+      !props.canPrepareSession ||
+      !data.organizer ||
+      data.finished ||
+      !playlist.items.length
+    ) return
+
+    if (!window.confirm(
+      'Remplacer la session musicale actuelle ?'
+    )) return
+
+    await perform(
+      () => request(
+        `/sessions/events/${eventId}/start`,
+        'POST',
+        { playlistId: playlist.id }
+      ),
+      'Playlist prête à être diffusée.'
+    )
+  }
+
   async function removePlaylist(playlist: Playlist) {
-    if (!data.canEdit || !data.organizer) return
+    if (!canManagePlaylist(playlist)) return
 
     if (!window.confirm(
       `Supprimer définitivement la playlist "${playlist.title}" ?`
@@ -143,7 +178,7 @@ export function usePlaylists(props: Props) {
     visibility: 'PUBLIC' | 'PRIVATE',
     editPolicy: 'PUBLIC' | 'INVITED_ONLY'
   ) {
-    if (!data.organizer || data.finished) return
+    if (!canManagePlaylist(playlist)) return
 
     await perform(
       () => request(
@@ -165,14 +200,16 @@ export function usePlaylists(props: Props) {
     data, loading, working, error, message,
     playlistTitle, setPlaylistTitle,
     playlistDescription, setPlaylistDescription,
-    trackTitle, setTrackTitle,
-    trackArtist, setTrackArtist,
+    choices, selectedTrackId, setSelectedTrackId,
     selectedPlaylistId, setSelectedPlaylistId,
     dragged, setDragged,
     createPlaylist, canEditItems, addTrack,
     moveTrack, startDrag, dropTrack,
     removeTrack, removePlaylist,
-    changePermissions, canWork, selectedPlaylist
+    changePermissions, canWork, selectedPlaylist,
+    canManagePlaylist, startPlaylist,
+    canPrepareSession: Boolean(props.canPrepareSession) &&
+      data.organizer && !data.finished
   }
 }
 

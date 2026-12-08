@@ -1,3 +1,4 @@
+import ServerSettings from './components/ServerSettings'
 import { Redirect } from 'expo-router'
 import { OfflineHome } from '../offline/OfflineHome'
 import { Screen } from '../../ui/Screen'
@@ -33,6 +34,7 @@ export default function Login() {
     >
       <LoginForm state={state} />
       <LoginAlternatives state={state} />
+      <ServerSettings />
     </Screen>
   )
 }

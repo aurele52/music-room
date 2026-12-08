@@ -50,8 +50,54 @@ export class ApiError extends Error {
   }
 }
 
+let configuredOrigin: string | null = null
+let legacyOrigin: string | null = null
+
+export function defaultApiOrigin(): string {
+  return normalizeApiOrigin(
+    process.env.EXPO_PUBLIC_API_URL ?? ''
+  )
+}
+
 export function apiOrigin(): string {
-  const raw = process.env.EXPO_PUBLIC_API_URL?.trim()
+  return configuredOrigin ?? defaultApiOrigin()
+}
+
+// Appele avant la restauration de session.
+export function initializeApiOrigin(
+  origin: string | null,
+  legacy: string | null
+): void {
+  configuredOrigin = origin
+  legacyOrigin = legacy
+}
+
+// Les serveurs disposent de stockages independants.
+// Conserver le stockage historique pour le serveur initial.
+export function scopeForOrigin(
+  origin: string,
+  legacy: string | null
+): string {
+  if (origin === legacy) return ''
+
+  return '.' + Array.from(origin)
+    .map(c => c.charCodeAt(0).toString(16).padStart(2, '0'))
+    .join('')
+}
+
+export function serverStorageSuffix(): string {
+  try {
+    return scopeForOrigin(apiOrigin(), legacyOrigin)
+  } catch {
+    return '.unconfigured'
+  }
+}
+
+export function normalizeApiOrigin(
+  input: string,
+  development = typeof __DEV__ !== 'undefined' && __DEV__
+): string {
+  const raw = input.trim()
 
   if (!raw) {
     throw new ApiError(
@@ -84,7 +130,7 @@ export function apiOrigin(): string {
   if (
     url.protocol !== 'https:' &&
     !(
-      __DEV__ &&
+      development &&
       url.protocol === 'http:' &&
       ['localhost', '127.0.0.1', '10.0.2.2'].includes(
         url.hostname
@@ -94,7 +140,30 @@ export function apiOrigin(): string {
     throw new ApiError(0, 'Une API HTTPS est requise')
   }
 
+  // Limite conservatrice pour les noms SQLite et SecureStore.
+  if (url.origin.length > 100) {
+    throw new ApiError(0, 'Adresse API trop longue')
+  }
+
   return url.origin
+}
+
+// Etat reseau partage avec SessionProvider.
+let apiOffline = false
+
+// Seules les lectures sont annulees.
+// Une ecriture deja envoyee peut avoir ete validee
+// par le serveur avant la perte de connexion.
+const activeReads = new Set<AbortController>()
+
+export function setApiOffline(offline: boolean): void {
+  apiOffline = offline
+
+  if (offline) {
+    for (const controller of activeReads) {
+      controller.abort()
+    }
+  }
 }
 
 type MobileLogInfo = {
@@ -123,6 +192,12 @@ export async function api<T>(
     body?: unknown
   } = {}
 ): Promise<T> {
+  if (apiOffline) {
+    throw new ApiError(
+      0, 'Connexion au serveur impossible'
+    )
+  }
+
   const headers: Record<string, string> = {
     Accept: 'application/json'
   }
@@ -145,6 +220,10 @@ export async function api<T>(
   }
 
   const controller = new AbortController()
+
+  if (!options.method || options.method === 'GET') {
+    activeReads.add(controller)
+  }
   const timeout = setTimeout(() => controller.abort(), 12000)
 
   try {
@@ -212,6 +291,7 @@ export async function api<T>(
         : 'Connexion au serveur impossible'
     )
   } finally {
+    activeReads.delete(controller)
     clearTimeout(timeout)
   }
 }

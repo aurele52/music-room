@@ -4,7 +4,12 @@ import {
   serializeCache,
   setCacheSessionGuard
 } from '../lib/offline/syncChanges'
-import { AppState } from 'react-native'
+import {
+  AppState, View, Text, Button
+} from 'react-native'
+import {
+  loadServerConfiguration
+} from '../lib/serverConfiguration'
 import NetInfo from '@react-native-community/netinfo'
 import { createAutoSync } from '../lib/offline/autoSync'
 import { synchronizePendingOperations } from '../lib/offline/syncService'
@@ -13,6 +18,7 @@ import {
   useContext,
   useEffect,
   useState,
+  useRef,
   type ReactNode
 } from 'react'
 import * as SecureStore from 'expo-secure-store'
@@ -20,6 +26,9 @@ import { closeRealtimeForToken } from '../lib/eventRealtime'
 import {
   api,
   setUnauthorizedHandler,
+  setApiOffline,
+  apiOrigin,
+  serverStorageSuffix,
   type User
 } from '../lib/api'
 import {
@@ -35,8 +44,13 @@ import {
 
 const STORAGE_KEY = 'musicroom.session.v1'
 
+function storageKey(): string {
+  return STORAGE_KEY + serverStorageSuffix()
+}
+
 interface SessionContextValue {
   session: SessionState
+  connection: 'unknown' | 'online' | 'offline'
   restore: () => Promise<void>
   refreshUser: (expectedToken: string) => Promise<void>
   login: (email: string, password: string) => Promise<void>
@@ -62,7 +76,7 @@ async function purgeSessionCache(userId: string) {
 }
 
 async function storedUserId(): Promise<string | null> {
-  const raw = await SecureStore.getItemAsync(STORAGE_KEY)
+  const raw = await SecureStore.getItemAsync(storageKey())
 
   return parseSessionRecord(raw)?.userId ?? null
 }
@@ -70,14 +84,14 @@ async function storedUserId(): Promise<string | null> {
 const manager = new SessionManager(
   {
     get: async () => {
-      const raw = await SecureStore.getItemAsync(STORAGE_KEY)
+      const raw = await SecureStore.getItemAsync(storageKey())
       return parseSessionRecord(raw)?.token ?? null
     },
     set: async (token, userId) => {
       const previousUser = await storedUserId()
 
       await SecureStore.setItemAsync(
-        STORAGE_KEY,
+        storageKey(),
         encodeSessionRecord(token, userId)
       )
 
@@ -86,13 +100,13 @@ const manager = new SessionManager(
       }
     },
     getOfflineUserId: async token => offlineIdentity(
-      await SecureStore.getItemAsync(STORAGE_KEY),
+      await SecureStore.getItemAsync(storageKey()),
       token
     ),
     remove: async () => {
       const userId = await storedUserId().catch(() => null)
 
-      await SecureStore.deleteItemAsync(STORAGE_KEY)
+      await SecureStore.deleteItemAsync(storageKey())
 
       if (userId) {
         await purgeSessionCache(userId)
@@ -147,14 +161,82 @@ export function SessionProvider({
 }: {
   children: ReactNode
 }) {
+  const [ready, setReady] = useState(false)
+  const [failure, setFailure] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let active = true
+
+    setFailure(false)
+
+    void loadServerConfiguration()
+      .then(() => {
+        if (active) setReady(true)
+      })
+      .catch(() => {
+        if (active) setFailure(true)
+      })
+
+    return () => { active = false }
+  }, [attempt])
+
+  if (!ready) {
+    return (
+      <View style={{
+        flex: 1,
+        justifyContent: 'center',
+        padding: 24
+      }}>
+        <Text>
+          {failure
+            ? 'Configuration locale indisponible.'
+            : 'Initialisation…'}
+        </Text>
+
+        {failure ? (
+          <Button
+            title="Réessayer"
+            onPress={() => setAttempt(n => n + 1)}
+          />
+        ) : null}
+      </View>
+    )
+  }
+
+  return (
+    <ConfiguredSessionProvider>
+      {children}
+    </ConfiguredSessionProvider>
+  )
+}
+
+function ConfiguredSessionProvider({
+  children
+}: {
+  children: ReactNode
+}) {
   const [session, setSession] = useState<SessionState>(
     manager.current
   )
+
+  const [connection, setConnection] = useState<
+    'unknown' | 'online' | 'offline'
+  >('unknown')
+
+  const reconnectProbe = useRef<
+    () => Promise<void>
+  >(async () => {})
 
   useEffect(() => {
     let activeToken: string | null = null
     let activeUserId: string | null = null
     let online = false
+    let knownOffline = false
+    let linkDown = false
+    let stopped = false
+    let needsOnlineWork = true
+    let probe: AbortController | null = null
     let foreground = AppState.currentState === 'active'
 
     const automaticSync = createAutoSync(
@@ -189,7 +271,11 @@ export function SessionProvider({
 
       if (
         state.status === 'error' &&
-        state.offlineUserId
+        (
+          state.offlineUserId ||
+          state.message === 'Connexion au serveur impossible' ||
+          state.message === 'Le serveur ne répond pas'
+        )
       ) {
         void restoreSession().catch(() => {
           console.warn('Restauration de session impossible.')
@@ -201,16 +287,109 @@ export function SessionProvider({
       requestSync()
     }
 
-    const stopNetwork = NetInfo.addEventListener(state => {
-      const nextOnline =
-        state.isConnected === true &&
-        state.isInternetReachable !== false
+    function updateConnection(nextOnline: boolean) {
+      if (stopped) return
 
       const recovered = !online && nextOnline
-      online = nextOnline
 
-      if (recovered) requestOnlineWork()
+      online = nextOnline
+      knownOffline = !nextOnline
+
+      setApiOffline(knownOffline)
+      setConnection(nextOnline ? 'online' : 'offline')
+
+      if (!nextOnline) {
+        manager.enterOffline()
+        return
+      }
+
+      const state = manager.current
+
+      const needsRestore =
+        state.status === 'error' &&
+        (
+          Boolean(state.offlineUserId) ||
+          state.message === 'Connexion au serveur impossible' ||
+          state.message === 'Le serveur ne répond pas'
+        )
+
+      if (recovered || needsOnlineWork || needsRestore) {
+        needsOnlineWork = false
+        requestOnlineWork()
+      }
+    }
+
+    function cancelProbe() {
+      const current = probe
+      probe = null
+      current?.abort()
+    }
+
+    async function checkBackend(): Promise<void> {
+      if (
+        stopped || !foreground || linkDown || probe
+      ) return
+
+      let origin: string
+
+      try {
+        origin = apiOrigin()
+      } catch {
+        // Une adresse API invalide n'est pas
+        // une panne de connexion.
+        return
+      }
+
+      const controller = new AbortController()
+      probe = controller
+
+      const timeout = setTimeout(
+        () => controller.abort(), 2500
+      )
+
+      try {
+        const response = await fetch(
+          `${origin}/api/health`,
+          { signal: controller.signal }
+        )
+
+        const healthy = response.ok &&
+          (await response.json()).status === 'ok'
+
+        if (probe === controller) {
+          updateConnection(healthy)
+        }
+      } catch {
+        if (probe === controller) {
+          updateConnection(false)
+        }
+      } finally {
+        clearTimeout(timeout)
+
+        if (probe === controller) {
+          probe = null
+        }
+      }
+    }
+
+    reconnectProbe.current = checkBackend
+
+    const stopNetwork = NetInfo.addEventListener(state => {
+      linkDown = state.isConnected === false
+
+      if (linkDown) {
+        cancelProbe()
+        updateConnection(false)
+      } else {
+        void checkBackend()
+      }
     })
+
+    // Verifier aussi les pannes du serveur ou de la BDD,
+    // meme lorsque le telephone reste connecte au Wifi.
+    const healthTimer = setInterval(
+      () => { void checkBackend() }, 4000
+    )
 
     const appSubscription = AppState.addEventListener(
       'change',
@@ -220,11 +399,26 @@ export function SessionProvider({
 
         foreground = next
 
-        if (resumed) requestOnlineWork()
+        if (!foreground) cancelProbe()
+
+        if (resumed) {
+          needsOnlineWork = true
+          void checkBackend()
+        }
       }
     )
 
     const unsubscribe = manager.subscribe(next => {
+      // La connexion a pu etre perdue pendant
+      // une restauration ou une authentification.
+      if (
+        knownOffline &&
+        next.status === 'authenticated'
+      ) {
+        manager.enterOffline()
+        return
+      }
+
       const nextToken = next.status === 'authenticated'
         ? next.token
         : null
@@ -267,8 +461,14 @@ export function SessionProvider({
     )
 
     void manager.restore()
+    void checkBackend()
 
     return () => {
+      stopped = true
+      clearInterval(healthTimer)
+      cancelProbe()
+      reconnectProbe.current = async () => {}
+      setApiOffline(false)
       automaticSync.stop()
       stopNetwork()
       appSubscription.remove()
@@ -280,7 +480,10 @@ export function SessionProvider({
   return (
     <SessionContext.Provider value={{
       session,
-      restore: restoreSession,
+      connection,
+      restore: () => connection === 'offline'
+        ? reconnectProbe.current()
+        : restoreSession(),
       refreshUser: token => manager.refreshUser(token),
       login: (email, password) => manager.login(email, password),
       loginGoogle: (credential) => manager.loginGoogle(credential),
