@@ -95,7 +95,7 @@ export function serverStorageSuffix(): string {
 
 export function normalizeApiOrigin(
   input: string,
-  development = typeof __DEV__ !== 'undefined' && __DEV__
+  _development = typeof __DEV__ !== 'undefined' && __DEV__
 ): string {
   const raw = input.trim()
 
@@ -127,17 +127,8 @@ export function normalizeApiOrigin(
     )
   }
 
-  if (
-    url.protocol !== 'https:' &&
-    !(
-      development &&
-      url.protocol === 'http:' &&
-      ['localhost', '127.0.0.1', '10.0.2.2'].includes(
-        url.hostname
-      )
-    )
-  ) {
-    throw new ApiError(0, 'Une API HTTPS est requise')
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new ApiError(0, 'Une adresse HTTP ou HTTPS est requise')
   }
 
   // Limite conservatrice pour les noms SQLite et SecureStore.

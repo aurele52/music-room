@@ -19,14 +19,8 @@ export function normalizeServerOrigin(input: string): string {
     throw new Error('Adresse sans chemin requise')
   }
 
-  if (
-    url.protocol !== 'https:' &&
-    !(
-      url.protocol === 'http:' &&
-      ['localhost', '127.0.0.1'].includes(url.hostname)
-    )
-  ) {
-    throw new Error('HTTPS ou serveur local requis')
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new Error('Une adresse HTTP ou HTTPS est requise')
   }
 
   return url.origin

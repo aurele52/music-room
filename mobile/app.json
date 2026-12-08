@@ -43,7 +43,8 @@
       "@react-native-google-signin/google-signin",
       "react-native-ble-plx",
       "expo-sqlite",
-      "expo-audio"
+      "expo-audio",
+      "expo-asset"
     ],
     "scheme": "musicroom",
     "experiments": {

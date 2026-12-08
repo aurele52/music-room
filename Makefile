@@ -32,7 +32,7 @@ web:
 mobile:
 	$(MANAGER) dev:mobile
 
-migrate:
+migrate: db-ready
 	$(MANAGER) db:migrate
 
 status:
@@ -60,3 +60,25 @@ mail-down:
 
 lint:
 	$(MANAGER) --filter music-room-mobile lint
+
+.PHONY: seed
+seed: migrate
+	cd api && node scripts/seed-users.mjs
+
+.PHONY: env
+env:
+	python3 scripts/setup-env.py
+
+.PHONY: db-ready
+
+db-ready: db
+	@echo "Attente de PostgreSQL..."
+	@for i in $$(seq 1 60); do \
+		if $(PROVIDER) compose exec -T db pg_isready -h 127.0.0.1 >/dev/null 2>&1; then \
+			echo "PostgreSQL disponible"; \
+			exit 0; \
+		fi; \
+		sleep 1; \
+	done; \
+	echo "ERREUR : PostgreSQL indisponible"; \
+	exit 1
