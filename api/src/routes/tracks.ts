@@ -381,6 +381,18 @@ tracksRouter.post('/:trackId/vote', async (req, res) => {
       // POST : verrou avant relecture des droits.
       await lockEventMusic(tx, track.eventId)
 
+      // Le morceau a pu etre supprime avant le verrou.
+      const currentTrack = await tx.eventTrack.findUnique({
+        where: { id: trackId },
+        select: { id: true }
+      })
+
+      if (!currentTrack) {
+        throw new VoteWriteError(
+          404, 'Morceau introuvable'
+        )
+      }
+
       const access = await eventAccess(
         track.eventId, userId, tx
       )
@@ -465,6 +477,18 @@ tracksRouter.delete('/:trackId/vote', async (req, res) => {
     await prisma.$transaction(async (tx) => {
       // DELETE : verrou avant relecture des droits.
       await lockEventMusic(tx, track.eventId)
+
+      // Le morceau a pu etre supprime avant le verrou.
+      const currentTrack = await tx.eventTrack.findUnique({
+        where: { id: trackId },
+        select: { id: true }
+      })
+
+      if (!currentTrack) {
+        throw new VoteWriteError(
+          404, 'Morceau introuvable'
+        )
+      }
 
       const access = await eventAccess(
         track.eventId, userId, tx
