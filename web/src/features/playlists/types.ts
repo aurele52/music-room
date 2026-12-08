@@ -11,6 +11,8 @@ export type PlaylistItem = {
 }
 
 export type Playlist = {
+  ownerId?: string | null
+  canManage?: boolean
   visibility?: 'PUBLIC' | 'PRIVATE'
   editPolicy?: 'PUBLIC' | 'INVITED_ONLY'
   canEdit?: boolean
@@ -35,6 +37,7 @@ export type ApiError = Error & {
 }
 
 export type Props = {
+  canPrepareSession?: boolean
   eventId: string
   token: string
   onAuthError: (error: unknown) => boolean

@@ -1,3 +1,6 @@
+import {
+  startMusicSession
+} from '../../../lib/musicSessions'
 import { Alert } from 'react-native'
 import {
   canCreatePlaylist,
@@ -85,6 +88,49 @@ export function usePlaylistActions(data: PlaylistData) {
     } finally {
       if (current()) setBusy(false)
     }
+  }
+
+  function preparePlaylist(playlistId: string) {
+    if (
+      !listing?.organizer ||
+      listing.finished ||
+      busy ||
+      loading
+    ) return
+
+    const playlist = listing.playlists.find(
+      candidate => candidate.id === playlistId
+    )
+
+    if (!playlist?.items.length) return
+
+    const confirmation = asyncFence.capture()
+
+    Alert.alert(
+      'Préparer la lecture',
+      'Remplacer la session musicale actuelle ?',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Préparer',
+          onPress: () => {
+            if (
+              !isCurrentSession(session) ||
+              !asyncFence.isCurrent(confirmation)
+            ) return
+
+            void perform(
+              async () => {
+                await startMusicSession(
+                  eventId, token, playlistId
+                )
+              },
+              'Playlist prête à être diffusée.'
+            )
+          }
+        }
+      ]
+    )
   }
 
   function createPlaylist() {
@@ -194,7 +240,7 @@ export function usePlaylistActions(data: PlaylistData) {
   ) {
     if (
       !listing ||
-      !canDeleteMusicPlaylist(listing) ||
+      !canDeleteMusicPlaylist(listing, playlistId) ||
       busy
     ) return
 
@@ -280,6 +326,7 @@ export function usePlaylistActions(data: PlaylistData) {
 
   return {
     editable,
+    preparePlaylist,
     changePermissions,
     createPlaylist,
     updateDraft,

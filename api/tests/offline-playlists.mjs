@@ -641,7 +641,7 @@ test(
 
         assert.equal(result.status, 409)
 
-        await unchanged(before)
+        await unchanged({ ...before, canManage: false })
       })
 
     } finally {

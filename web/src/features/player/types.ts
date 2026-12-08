@@ -1,4 +1,5 @@
 export type Session = {
+  sourcePlaylistId?: string | null
   id: string
   state: 'PAUSED' | 'PLAYING' | 'STOPPED'
   currentIndex: number

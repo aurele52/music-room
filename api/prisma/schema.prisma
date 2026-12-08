@@ -32,6 +32,7 @@ model User {
   friendshipsLow   Friendship[]      @relation("FriendshipLow")
   friendshipsHigh  Friendship[]      @relation("FriendshipHigh")
   playlistItems    PlaylistItem[]
+  ownedPlaylists   EventPlaylist[]
 }
 
 model AuthToken {
@@ -179,6 +180,7 @@ model TrackVote {
 model EventPlaylist {
   id          String            @id @default(uuid())
   eventId     String
+  ownerId     String?
   title       String
   description String            @default("")
   visibility  EventVisibility   @default(PUBLIC)
@@ -189,7 +191,9 @@ model EventPlaylist {
 
   event Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
   items PlaylistItem[]
+  owner User? @relation(fields: [ownerId], references: [id], onDelete: SetNull)
 
+  @@index([ownerId])
   @@index([eventId, createdAt])
 }
 
@@ -221,6 +225,7 @@ enum MusicSessionState {
 model MusicSession {
   id           String            @id @default(uuid())
   eventId      String            @unique
+  sourcePlaylistId String?
   state        MusicSessionState @default(PAUSED)
   currentIndex Int               @default(0)
   revision     Int               @default(0)

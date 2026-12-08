@@ -105,7 +105,7 @@ export default function PlaylistCard({
         />
       ))}
 
-      {canDeleteMusicPlaylist(listing) ? (
+      {canDeleteMusicPlaylist(listing, playlist.id) ? (
         <Action
           label="Supprimer cette playlist"
           secondary

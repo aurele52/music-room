@@ -93,7 +93,7 @@ async function access(
     throw new SessionError(404, 'Événement introuvable')
   }
 
-  return { event, organizer }
+  return { event, organizer, participant }
 }
 
 function checkControl(
@@ -127,6 +127,7 @@ function checkControl(
 const sessionSelect = {
   id: true,
   eventId: true,
+  sourcePlaylistId: true,
   state: true,
   currentIndex: true,
   revision: true,
@@ -169,6 +170,56 @@ function withAudio<T extends {
   }
 }
 
+async function playlistTracks(
+  tx: Transaction,
+  eventId: string,
+  playlistId: string,
+  userId: string,
+  consumedIds: string[] = [],
+  required = false
+) {
+  const playlist = await tx.eventPlaylist.findFirst({
+    where: { id: playlistId, eventId },
+    select: {
+      items: {
+        where: {
+          id: { notIn: consumedIds }
+        },
+        select: {
+          id: true,
+          title: true,
+          artist: true
+        },
+        orderBy: { position: 'asc' }
+      }
+    }
+  })
+
+  if (!playlist) {
+    if (required) {
+      throw new SessionError(404, 'Playlist introuvable')
+    }
+
+    return []
+  }
+
+  const user = await tx.user.findUnique({
+    where: { id: userId },
+    select: { subscription: true }
+  })
+
+  return playlist.items.filter(item => {
+    const track = findCatalogTrack(
+      item.title, item.artist
+    )
+
+    return track && (
+      !track.premium ||
+      user?.subscription === 'PREMIUM'
+    )
+  })
+}
+
 // État lisible avec les mêmes permissions qu'un événement.
 musicSessionsRouter.get('/events/:eventId', async (req, res) => {
   const eventId = req.params.eventId
@@ -181,14 +232,38 @@ musicSessionsRouter.get('/events/:eventId', async (req, res) => {
 
   try {
     const result = await transact(async (tx) => {
-      const { event, organizer } = await access(
+      const { event, organizer, participant } = await access(
         tx, eventId, userId
       )
 
-      const session = await tx.musicSession.findUnique({
+      let session = await tx.musicSession.findUnique({
         where: { eventId },
         select: sessionSelect
       })
+
+      if (
+        session?.sourcePlaylistId &&
+        !organizer &&
+        !participant
+      ) {
+        const playlist = await tx.eventPlaylist.findUnique({
+          where: { id: session.sourcePlaylistId },
+          select: {
+            visibility: true,
+            ownerId: true
+          }
+        })
+
+        if (
+          !playlist ||
+          (
+            playlist.visibility !== 'PUBLIC' &&
+            playlist.ownerId !== userId
+          )
+        ) {
+          session = null
+        }
+      }
 
       const now = new Date()
 
@@ -220,7 +295,15 @@ musicSessionsRouter.post('/events/:eventId/start', async (req, res) => {
   const eventId = req.params.eventId
   const userId: string = res.locals.userId
 
-  if (!validId(eventId) || req.body?.playlistId !== undefined) {
+  const playlistId: unknown = req.body?.playlistId
+
+  if (
+    !validId(eventId) ||
+    (
+      playlistId !== undefined &&
+      !validId(playlistId)
+    )
+  ) {
     res.status(400).json({ error: 'Identifiants invalides' })
     return
   }
@@ -235,24 +318,30 @@ musicSessionsRouter.post('/events/:eventId/start', async (req, res) => {
 
       checkControl(event, organizer)
 
-      const proposedTracks = await tx.eventTrack.findMany({
-        where: { eventId },
-        select: {
-          id: true,
-          title: true,
-          artist: true
-        },
-        orderBy: [
-          { votes: { _count: 'desc' } },
-          { createdAt: 'asc' },
-          { id: 'asc' }
-        ],
-        take: 100
-      })
+      const tracks = typeof playlistId === 'string'
+        ? await playlistTracks(
+            tx, eventId, playlistId, userId, [], true
+          )
+        : await (async () => {
+          const proposedTracks = await tx.eventTrack.findMany({
+            where: { eventId },
+            select: {
+              id: true,
+              title: true,
+              artist: true
+            },
+            orderBy: [
+              { votes: { _count: 'desc' } },
+              { createdAt: 'asc' },
+              { id: 'asc' }
+            ],
+            take: 100
+          })
 
-      const tracks = proposedTracks.filter(track =>
-        findCatalogTrack(track.title, track.artist)
-      )
+          return proposedTracks.filter(track =>
+            findCatalogTrack(track.title, track.artist)
+          )
+          })()
 
       if (tracks.length === 0) {
         throw new SessionError(409, 'Aucun morceau du catalogue disponible')
@@ -274,6 +363,8 @@ musicSessionsRouter.post('/events/:eventId/start', async (req, res) => {
         where: { eventId },
         create: {
           eventId,
+          sourcePlaylistId:
+            typeof playlistId === 'string' ? playlistId : null,
           state: 'PAUSED',
           currentIndex: 0,
           revision: 1,
@@ -287,6 +378,8 @@ musicSessionsRouter.post('/events/:eventId/start', async (req, res) => {
           }
         },
         update: {
+          sourcePlaylistId:
+            typeof playlistId === 'string' ? playlistId : null,
           state: 'PAUSED',
           currentIndex: 0,
           revision: { increment: 1 },
@@ -355,6 +448,7 @@ musicSessionsRouter.post('/events/:eventId/control', async (req, res) => {
         where: { eventId },
         select: {
           id: true,
+          sourcePlaylistId: true,
           state: true,
           currentIndex: true,
           revision: true,
@@ -415,26 +509,36 @@ musicSessionsRouter.post('/events/:eventId/control', async (req, res) => {
             .map(item => item.sourceTrackId)
             .filter((id): id is string => id !== null)
 
-          const proposedRemaining = await tx.eventTrack.findMany({
-            where: {
-              eventId,
-              id: { notIn: consumedIds }
-            },
-            select: {
-              id: true,
-              title: true,
-              artist: true
-            },
-            orderBy: [
-              { votes: { _count: 'desc' } },
-              { createdAt: 'asc' },
-              { id: 'asc' }
-            ]
-          })
+          const remaining = current.sourcePlaylistId
+            ? await playlistTracks(
+                tx,
+                eventId,
+                current.sourcePlaylistId,
+                userId,
+                consumedIds
+              )
+            : await (async () => {
+              const proposedRemaining = await tx.eventTrack.findMany({
+                where: {
+                  eventId,
+                  id: { notIn: consumedIds }
+                },
+                select: {
+                  id: true,
+                  title: true,
+                  artist: true
+                },
+                orderBy: [
+                  { votes: { _count: 'desc' } },
+                  { createdAt: 'asc' },
+                  { id: 'asc' }
+                ]
+              })
 
-          const remaining = proposedRemaining.filter(track =>
-            findCatalogTrack(track.title, track.artist)
-          )
+              return proposedRemaining.filter(track =>
+                findCatalogTrack(track.title, track.artist)
+              )
+              })()
 
           if (remaining.length === 0) {
             if (action === 'ended') {

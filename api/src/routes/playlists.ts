@@ -8,7 +8,10 @@ import { Router } from 'express'
 import type { Prisma } from '@prisma/client'
 import { prisma } from '../db.js'
 import { requireAuth } from '../middleware/requireAuth.js'
-import { notifyPlaylistsChanged } from '../realtime.js'
+import {
+  notifyPlaylistsChanged,
+  notifySessionChanged
+} from '../realtime.js'
 import { lockEventMusic } from '../services/eventMusicLock.js'
 
 export const playlistsRouter = Router()
@@ -95,6 +98,7 @@ async function eventAccess(
   }
 
   return {
+    userId,
     organizer,
     participant,
     visibility: event.visibility,
@@ -108,6 +112,7 @@ async function eventAccess(
 type EventAccess = Awaited<ReturnType<typeof eventAccess>>
 
 type PlaylistPermissions = {
+  ownerId: string | null
   visibility: 'PUBLIC' | 'PRIVATE'
   editPolicy: 'PUBLIC' | 'INVITED_ONLY'
 }
@@ -119,6 +124,7 @@ function canReadPlaylist(
   return (
     playlist.visibility === 'PUBLIC' ||
     access.organizer ||
+    playlist.ownerId === access.userId ||
     access.participant
   )
 }
@@ -133,8 +139,23 @@ function canEditPlaylist(
     !access.finished &&
     (
       access.organizer ||
+      playlist.ownerId === access.userId ||
       access.participant ||
       playlist.editPolicy === 'PUBLIC'
+    )
+  )
+}
+
+function canManagePlaylist(
+  access: EventAccess,
+  playlist: PlaylistPermissions
+): boolean {
+  return (
+    access.writable &&
+    !access.finished &&
+    (
+      access.organizer ||
+      playlist.ownerId === access.userId
     )
   )
 }
@@ -166,7 +187,11 @@ async function checkWriteAccess(
 
   if (
     !access.writable ||
-    (organizerOnly && !access.organizer)
+    (
+      organizerOnly &&
+      !access.organizer &&
+      playlist?.ownerId !== userId
+    )
   ) {
     throw new PlaylistError(403, 'Modification interdite')
   }
@@ -211,6 +236,7 @@ async function getPlaylist(
     select: {
       id: true,
       eventId: true,
+      ownerId: true,
       visibility: true,
       editPolicy: true
     }
@@ -307,12 +333,18 @@ playlistsRouter.get('/events/:eventId', async (req, res) => {
           eventId,
           ...(access.organizer || access.participant
             ? {}
-            : { visibility: 'PUBLIC' as const })
+            : {
+                OR: [
+                  { visibility: 'PUBLIC' as const },
+                  { ownerId: userId }
+                ]
+              })
         },
         select: {
           id: true,
           title: true,
           description: true,
+          ownerId: true,
           visibility: true,
           editPolicy: true,
           revision: true,
@@ -349,7 +381,8 @@ playlistsRouter.get('/events/:eventId', async (req, res) => {
         },
         playlists: playlists.map(playlist => ({
           ...playlist,
-          canEdit: canEditPlaylist(access, playlist)
+          canEdit: canEditPlaylist(access, playlist),
+          canManage: canManagePlaylist(access, playlist)
         })),
         canEdit: access.writable && !access.finished,
         organizer: access.organizer,
@@ -400,18 +433,9 @@ playlistsRouter.post('/events/:eventId', async (req, res) => {
 
   try {
     const playlist = await transact(async (tx) => {
-      const access = await checkWriteAccess(
+      await checkWriteAccess(
         tx, eventId, userId
       )
-
-      if (
-        !access.organizer &&
-        (visibility !== 'PUBLIC' || editPolicy !== 'PUBLIC')
-      ) {
-        throw new PlaylistError(
-          403, 'Configuration reservee a l organisateur'
-        )
-      }
 
       const count = await tx.eventPlaylist.count({
         where: { eventId }
@@ -426,6 +450,7 @@ playlistsRouter.post('/events/:eventId', async (req, res) => {
       return tx.eventPlaylist.create({
         data: {
           eventId,
+          ownerId: userId,
           title,
           description,
           visibility,
@@ -434,6 +459,7 @@ playlistsRouter.post('/events/:eventId', async (req, res) => {
         select: {
           id: true,
           eventId: true,
+          ownerId: true,
           title: true,
           description: true,
           visibility: true,
@@ -491,6 +517,7 @@ playlistsRouter.patch('/:playlistId/policies', async (req, res) => {
     })
 
     void notifyPlaylistsChanged(result.eventId)
+    void notifySessionChanged(result.eventId)
 
     res.json({ playlist: result })
   } catch (error) {
@@ -498,7 +525,7 @@ playlistsRouter.patch('/:playlistId/policies', async (req, res) => {
   }
 })
 
-// Supprimer une playlist : organisateur uniquement.
+// Supprimer une playlist : createur ou organisateur.
 playlistsRouter.delete('/:playlistId', async (req, res) => {
   const playlistId = req.params.playlistId
   const userId: string = res.locals.userId
@@ -527,6 +554,7 @@ playlistsRouter.delete('/:playlistId', async (req, res) => {
     })
 
     void notifyPlaylistsChanged(eventId)
+    void notifySessionChanged(eventId)
     res.json({ message: 'Playlist supprimée' })
   } catch (error) {
     handleError(res, error)

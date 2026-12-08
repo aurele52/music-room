@@ -11,8 +11,10 @@ export default function PlaylistCard({
   playlist, state
 }: Props) {
   const {
-    data, canWork, canEditItems,
-    changePermissions, removePlaylist
+    canWork, canEditItems,
+    changePermissions, removePlaylist,
+    canManagePlaylist, startPlaylist,
+    canPrepareSession
   } = state
 
   return (
@@ -41,8 +43,7 @@ export default function PlaylistCard({
             <p className="notice">Lecture seule.</p>
           )}
 
-          {data.organizer &&
-            !data.finished &&
+          {canManagePlaylist(playlist) &&
             playlist.visibility &&
             playlist.editPolicy && (
             <div className="playlist-actions">
@@ -88,7 +89,7 @@ export default function PlaylistCard({
 
         </div>
 
-        {data.canEdit && data.organizer && (
+        {canManagePlaylist(playlist) && (
           <button
             type="button"
             className="secondary"
@@ -101,6 +102,16 @@ export default function PlaylistCard({
           </button>
         )}
       </div>
+      {canPrepareSession && (
+        <button
+          type="button"
+          disabled={!canWork || !playlist.items.length}
+          onClick={() => { void startPlaylist(playlist) }}
+        >
+          Préparer la lecture de cette playlist
+        </button>
+      )}
+
       <PlaylistTrackList
         playlist={playlist}
         state={state}
