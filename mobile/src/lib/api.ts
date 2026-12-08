@@ -97,6 +97,24 @@ export function apiOrigin(): string {
   return url.origin
 }
 
+// Etat reseau partage avec SessionProvider.
+let apiOffline = false
+
+// Seules les lectures sont annulees.
+// Une ecriture deja envoyee peut avoir ete validee
+// par le serveur avant la perte de connexion.
+const activeReads = new Set<AbortController>()
+
+export function setApiOffline(offline: boolean): void {
+  apiOffline = offline
+
+  if (offline) {
+    for (const controller of activeReads) {
+      controller.abort()
+    }
+  }
+}
+
 type MobileLogInfo = {
   platform: 'android' | 'ios'
   device: string
@@ -123,6 +141,12 @@ export async function api<T>(
     body?: unknown
   } = {}
 ): Promise<T> {
+  if (apiOffline) {
+    throw new ApiError(
+      0, 'Connexion au serveur impossible'
+    )
+  }
+
   const headers: Record<string, string> = {
     Accept: 'application/json'
   }
@@ -145,6 +169,10 @@ export async function api<T>(
   }
 
   const controller = new AbortController()
+
+  if (!options.method || options.method === 'GET') {
+    activeReads.add(controller)
+  }
   const timeout = setTimeout(() => controller.abort(), 12000)
 
   try {
@@ -212,6 +240,7 @@ export async function api<T>(
         : 'Connexion au serveur impossible'
     )
   } finally {
+    activeReads.delete(controller)
     clearTimeout(timeout)
   }
 }
