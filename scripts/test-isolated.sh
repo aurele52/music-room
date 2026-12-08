@@ -180,5 +180,14 @@ echo "===== TEST CLIENT MOBILE / SOCKET.IO REEL ====="
 )
 
 echo
+
+echo
+echo "===== TEST OFFLINE PLAYLIST GUARD ====="
+
+(
+    cd api
+    pnpm exec tsx --test tests/offlinePlaylistGuard.test.ts
+)
+
 echo "===== VALIDATION TERMINEE ====="
 echo "Les tests ont utilise musicroom_test"
