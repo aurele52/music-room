@@ -1,120 +1,82 @@
-# Music Room — Rapport de performances
+# Music Room - Rapport de performances
 
-## Objectif
+## Benchmark final
 
-Evaluer la charge supportee par les endpoints musicaux
-et documenter les ressources du serveur.
+Date : 2026-11-27T12:34:18.551Z
 
 ## Environnement
 
-| Caracteristique | Valeur |
-|---|---|
-| Systeme | Linux 6.12.117+deb13-cloud-amd64 |
-| Architecture | x86_64 |
-| Processeur | AMD EPYC-Genoa Processor |
-| vCPU | 2 |
-| RAM totale | 3.7Gi |
-| API | Node.js, Express, Prisma |
-| PostgreSQL | Instance locale de test |
-| Base | `musicroom_test` |
-| API cible | `127.0.0.1:3102` |
-| Client de charge | Node.js `fetch` |
+Configuration du VPS documentee lors des tests :
 
-## Methodologie
+- Linux x86_64
+- AMD EPYC-Genoa
+- 2 vCPU
+- 3,7 Gio de RAM
+- Node.js, Express, Prisma et PostgreSQL
 
-- Un evenement et un compte de test temporaires.
-- Trois endpoints musicaux lus en HTTP.
-- Paliers : 1, 5, 10, 20, 50 clients concurrents.
-- 12 requetes par client et par service.
-- Requetes sequentielles par client,
-  clients executes en parallele.
-- Un compte authentifie partage par les clients.
-- Mesure des latences p50/p95, des erreurs
-  et des requetes par seconde.
-- Surveillance du processus Node.js serveur
-  via `/proc` toutes les 200 ms.
+Le JSON final ne contient pas de releve materiel distinct.
 
-### Endpoints testes
+## Resultats
 
-- Vote : `GET /api/tracks/events/:eventId`
-- Playlist : `GET /api/playlists/events/:eventId`
-- Session : `GET /api/sessions/events/:eventId`
+- Dernier palier stable : 500 clients
+- Requetes executees : 42696
+- Erreurs : 0
+- Comptes crees : 500
 
-## Resultats par service et palier
-
-| Endpoint | Clients | Requetes | Erreurs | p50 (ms) | p95 (ms) | req/s |
-|---|---:|---:|---:|---:|---:|---:|
-| vote | 1 | 12 | 0 | 5 | 6 | 209.5 |
-| playlist | 1 | 12 | 0 | 4 | 5 | 225.8 |
-| session | 1 | 12 | 0 | 4 | 5 | 240.9 |
-| vote | 5 | 60 | 0 | 11 | 23 | 375.6 |
-| playlist | 5 | 60 | 0 | 10 | 18 | 430.6 |
-| session | 5 | 60 | 0 | 8 | 11 | 586.7 |
-| vote | 10 | 120 | 0 | 17 | 24 | 555.8 |
-| playlist | 10 | 120 | 0 | 17 | 26 | 554.4 |
-| session | 10 | 120 | 0 | 16 | 33 | 533.7 |
-| vote | 20 | 240 | 0 | 26 | 34 | 734.8 |
-| playlist | 20 | 240 | 0 | 29 | 42 | 655.2 |
-| session | 20 | 240 | 0 | 27 | 49 | 687.6 |
-| vote | 50 | 600 | 0 | 65 | 86 | 749.9 |
-| playlist | 50 | 600 | 0 | 72 | 86 | 676.2 |
-| session | 50 | 600 | 0 | 69 | 95 | 693.9 |
-
-## Synthese
-
-- Requetes executees : **3096**.
-- Erreurs HTTP ou reseau : **0**.
-- Clients HTTP concurrents testes : **50**.
-- Latence p95 maximale par scenario : **95 ms**.
-- Tous les paliers testes ont abouti sans erreur.
+| Service | Clients | Requetes | Erreurs | p50 (ms) | p95 (ms) | p99 (ms) | req/s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| vote | 1 | 12 | 0 | 7 | 45 | 45 | 102 |
+| playlist | 1 | 12 | 0 | 6 | 9 | 9 | 169 |
+| session | 1 | 12 | 0 | 5 | 7 | 7 | 199 |
+| vote | 5 | 60 | 0 | 14 | 47 | 62 | 279 |
+| playlist | 5 | 60 | 0 | 12 | 18 | 22 | 400 |
+| session | 5 | 60 | 0 | 9 | 24 | 27 | 441 |
+| vote | 10 | 120 | 0 | 18 | 28 | 30 | 482 |
+| playlist | 10 | 120 | 0 | 24 | 40 | 44 | 382 |
+| session | 10 | 120 | 0 | 20 | 42 | 51 | 441 |
+| vote | 20 | 240 | 0 | 28 | 37 | 43 | 677 |
+| playlist | 20 | 240 | 0 | 32 | 39 | 44 | 614 |
+| session | 20 | 240 | 0 | 27 | 34 | 42 | 708 |
+| vote | 50 | 600 | 0 | 76 | 107 | 115 | 633 |
+| playlist | 50 | 600 | 0 | 87 | 166 | 179 | 526 |
+| session | 50 | 600 | 0 | 65 | 88 | 91 | 738 |
+| vote | 100 | 1200 | 0 | 127 | 157 | 173 | 771 |
+| playlist | 100 | 1200 | 0 | 176 | 224 | 232 | 550 |
+| session | 100 | 1200 | 0 | 153 | 269 | 290 | 605 |
+| vote | 200 | 2400 | 0 | 304 | 406 | 428 | 631 |
+| playlist | 200 | 2400 | 0 | 418 | 522 | 555 | 464 |
+| session | 200 | 2400 | 0 | 329 | 397 | 406 | 604 |
+| vote | 300 | 3600 | 0 | 473 | 550 | 564 | 623 |
+| playlist | 300 | 3600 | 0 | 486 | 570 | 606 | 600 |
+| session | 300 | 3600 | 0 | 438 | 509 | 521 | 676 |
+| vote | 500 | 6000 | 0 | 716 | 852 | 925 | 675 |
+| playlist | 500 | 6000 | 0 | 843 | 930 | 952 | 584 |
+| session | 500 | 6000 | 0 | 715 | 853 | 905 | 698 |
 
 ## Ressources du processus API
 
-- Echantillons : **27**.
-- CPU moyen echantillonne : **91.8 %**.
-- CPU maximum echantillonne : **119.8 %**.
-- RAM moyenne : **269.0 Mio**.
-- RAM maximum : **270.9 Mio**.
+- Echantillons : 350
+- CPU moyen : 105.8 %
+- CPU maximum : 130.4 %
+- RAM moyenne : 272.5 Mio
+- RAM maximum : 310.0 Mio
 
-La mesure CPU est exprimee en pourcentage
-d'un coeur logique : 100 % correspond environ
-a l'utilisation complete d'un coeur.
+100 % CPU correspond a un coeur logique.
 
-## Interpretation et limites
+## Interpretation
 
-Les mesures demontrent que les trois endpoints
-de lecture ont supporte 50 clients HTTP
-concurrents dans les conditions du test.
+Le dernier palier teste et stable est de 500 clients HTTP concurrents.
 
-Elles ne demontrent pas :
+La latence p95 maximale est de 930 ms.
 
-- un maximum absolu de capacite du serveur ;
-- 50 comptes authentifies distincts ;
-- une charge de production representative ;
-- les performances des ecritures concurrentes ;
-- la capacite du systeme depuis Internet.
-
-Les tests ont ete realises en local sur
-le VPS, avec une base de test et un jeu
-de donnees limite.
-
-Le seuil de stabilite utilise dans le banc
-est de zero erreur et une latence p95
-inferieure ou egale a 2000 ms.
+Ce benchmark ne demontre pas une capacite maximale
+absolue ni une charge de production representative.
+La consommation indiquee concerne le processus API
+et non l'ensemble du systeme.
 
 ## Reproduction
 
-Script : `api/scripts/load-music.mjs`.
+- Script : `api/scripts/load-final.mjs`
+- Resultats : `docs/benchmarks/final-load.json`
 
-Prerequis : API de test sur `127.0.0.1:3102`
-reliee exclusivement a `musicroom_test`.
-
-Commande depuis `api/` :
-
-```bash
-node scripts/load-music.mjs
-```
-
-Ne jamais executer les tests de charge
-sur la base de production.
-
+Utiliser exclusivement une base de test isolee.
