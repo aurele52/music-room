@@ -1,23 +1,16 @@
-PROVIDER="podman"
-MANAGER="pnpm"
-PYTHON_CMD="python3"
-MANAGER_VERSION="--global"
+PROVIDER ?= "podman"
+MANAGER ?= "pnpm"
+PYTHON_CMD ?= "python3"
+PNPM_TEMPORARY_HOME ?= "/var/tmp/pnpm"
 
-.PHONY: install db db-down api web mobile build check migrate status test
-
-#  https://gist.github.com/LiamPerson/e9450ca0c7a2793fbd48c4b575fa79bc
-
+.PHONY: install  install_pnpm db db-down api web mobile build check migrate status test clean dev 
 
 install_pnpm:
-	curl -fsSL https://get.pnpm.io/install.sh | ENV="$HOME/.shrc" SHELL="$(which sh)" sh -
-	$(MANAGER) env use $(MANAGER_VERSION) latest
+	mkdir -p "$(PNPM_TEMPORARY_HOME)" && chmod 700 "$(PNPM_TEMPORARY_HOME)"
+	curl -fsSL https://get.pnpm.io/install.sh | env PNPM_HOME="$(PNPM_TEMPORARY_HOME)" sh -
 
-	# rebadge that part below for generic var tmp without using user space 
-	# export PNPM_HOME='/home/$HOME/.local/share/pnpm'
-	# export PATH="$PNPM_HOME/bin:$PATH"
-	#rebuilds the package 
-	$(MANAGER) approve-builds
-
+clean:
+	rm -rf "$(PNPM_TEMPORARY_HOME)"
 
 install:
 	$(MANAGER) install --frozen-lockfile
@@ -54,10 +47,10 @@ check:
 test:
 	bash scripts/validate-all.sh
 
-.PHONY: dev mail mail-down lint
-
 dev:
 	$(MANAGER) dev
+
+.PHONY: mail mail-down lint
 
 mail:
 	$(PROVIDER) compose up -d mailpit
