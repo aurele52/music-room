@@ -1,3 +1,5 @@
+import swaggerUi from 'swagger-ui-express';
+import { readFileSync } from 'node:fs';
 import { knownDevicesRouter } from './routes/knownDevices.js';
 import 'dotenv/config';
 import express from 'express';
@@ -110,6 +112,29 @@ app.get('/api/health', async (_req, res) => {
     });
   }
 });
+
+// Documentation Swagger.
+const swaggerDocument = JSON.parse(
+  readFileSync(
+    new URL('../../docs/openapi.json', import.meta.url),
+    'utf8'
+  )
+);
+
+app.get('/api/openapi.json', (_req, res) => {
+  res.json(swaggerDocument);
+});
+
+app.use(
+  '/api/docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerDocument, {
+    swaggerOptions: {
+      persistAuthorization: false,
+      validatorUrl: null
+    }
+  })
+);
 
 // Salons événementiels authentifiés.
 setupRealtime(io);

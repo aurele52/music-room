@@ -1,0 +1,1970 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Music Room API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "tags": [
+          "Systeme"
+        ],
+        "summary": "Présentation du serveur",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": [
+          "Systeme"
+        ],
+        "summary": "État du serveur et de PostgreSQL",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "503": {
+            "description": "Base de données indisponible"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Créer un compte",
+        "responses": {
+          "201": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "email": "demo@example.test",
+                "password": "Demo12345",
+                "name": "Demo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Connexion et récupération du JWT",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "email": "demo@example.test",
+                "password": "Demo12345"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Utilisateur connecté",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        }
+      }
+    },
+    "/api/auth/verify-email": {
+      "post": {
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Vérifier son email",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "token": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/resend-verification": {
+      "post": {
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Renvoyer le lien de vérification",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "email": "demo@example.test"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/forgot-password": {
+      "post": {
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Demander une réinitialisation",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "email": "demo@example.test"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/reset-password": {
+      "post": {
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Modifier le mot de passe",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "token": "",
+                "password": "Demo12345"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google/login": {
+      "post": {
+        "tags": [
+          "Google"
+        ],
+        "summary": "Connexion Google",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "credential": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google/link": {
+      "post": {
+        "tags": [
+          "Google"
+        ],
+        "summary": "Associer Google au compte",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "credential": ""
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Google"
+        ],
+        "summary": "Dissocier Google",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "password": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google/status": {
+      "get": {
+        "tags": [
+          "Google"
+        ],
+        "summary": "État de la liaison Google",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        }
+      }
+    },
+    "/api/profile/me": {
+      "get": {
+        "tags": [
+          "Profils"
+        ],
+        "summary": "Consulter son profil",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Profils"
+        ],
+        "summary": "Modifier son nom",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "Demo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profile/me/information": {
+      "put": {
+        "tags": [
+          "Profils"
+        ],
+        "summary": "Modifier ses informations personnelles",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "publicBio": "",
+                "friendsBio": "",
+                "privateNote": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profile/me/visibility": {
+      "patch": {
+        "tags": [
+          "Profils"
+        ],
+        "summary": "Modifier sa visibilité",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "visibility": "PUBLIC"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profile/me/music": {
+      "get": {
+        "tags": [
+          "Profils"
+        ],
+        "summary": "Consulter ses préférences",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Profils"
+        ],
+        "summary": "Modifier ses préférences",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "favoriteGenres": [],
+                "favoriteArtists": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profile/search": {
+      "get": {
+        "tags": [
+          "Profils"
+        ],
+        "summary": "Rechercher des utilisateurs",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/profile/{userId}": {
+      "get": {
+        "tags": [
+          "Profils"
+        ],
+        "summary": "Consulter un profil accessible",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/profile/me/devices": {
+      "get": {
+        "tags": [
+          "Appareils"
+        ],
+        "summary": "Lister ses appareils connus",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        }
+      }
+    },
+    "/api/profile/me/devices/{installationId}": {
+      "put": {
+        "tags": [
+          "Appareils"
+        ],
+        "summary": "Enregistrer ou actualiser un appareil",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "installationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "platform": "android",
+                "label": "Pixel",
+                "version": "1.0.0"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/friends": {
+      "get": {
+        "tags": [
+          "Amis"
+        ],
+        "summary": "Lister ses relations",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        }
+      }
+    },
+    "/api/friends/requests": {
+      "post": {
+        "tags": [
+          "Amis"
+        ],
+        "summary": "Envoyer une demande",
+        "responses": {
+          "201": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "userId": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/friends/requests/{id}/accept": {
+      "post": {
+        "tags": [
+          "Amis"
+        ],
+        "summary": "Accepter une demande",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/friends/requests/{id}": {
+      "delete": {
+        "tags": [
+          "Amis"
+        ],
+        "summary": "Refuser ou annuler une demande",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/friends/{userId}": {
+      "delete": {
+        "tags": [
+          "Amis"
+        ],
+        "summary": "Supprimer un ami",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/events": {
+      "post": {
+        "tags": [
+          "Evenements"
+        ],
+        "summary": "Créer un événement",
+        "responses": {
+          "201": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "title": "Soirée",
+                "description": "",
+                "location": "",
+                "startsAt": "",
+                "endsAt": "",
+                "visibility": "PUBLIC"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/events/mine": {
+      "get": {
+        "tags": [
+          "Evenements"
+        ],
+        "summary": "Lister ses événements",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        }
+      }
+    },
+    "/api/events/discover": {
+      "get": {
+        "tags": [
+          "Evenements"
+        ],
+        "summary": "Découvrir les événements publics",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/events/{id}": {
+      "get": {
+        "tags": [
+          "Evenements"
+        ],
+        "summary": "Consulter un événement",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Evenements"
+        ],
+        "summary": "Modifier un événement",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "title": "Soirée",
+                "description": "",
+                "location": "",
+                "startsAt": "",
+                "endsAt": "",
+                "visibility": "PUBLIC"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Evenements"
+        ],
+        "summary": "Supprimer un événement",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/events/invitations/mine": {
+      "get": {
+        "tags": [
+          "Invitations"
+        ],
+        "summary": "Lister ses invitations",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        }
+      }
+    },
+    "/api/events/invitations/{id}/accept": {
+      "post": {
+        "tags": [
+          "Invitations"
+        ],
+        "summary": "Accepter une invitation",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/events/invitations/{id}": {
+      "delete": {
+        "tags": [
+          "Invitations"
+        ],
+        "summary": "Refuser une invitation ou quitter un événement",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/events/{id}/invitations": {
+      "get": {
+        "tags": [
+          "Invitations"
+        ],
+        "summary": "Lister les invités",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Invitations"
+        ],
+        "summary": "Inviter un utilisateur",
+        "responses": {
+          "201": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "userId": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/events/{id}/invitations/{invitationId}": {
+      "delete": {
+        "tags": [
+          "Invitations"
+        ],
+        "summary": "Retirer un invité",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/events/{id}/music-policies": {
+      "get": {
+        "tags": [
+          "Permissions musicales"
+        ],
+        "summary": "Consulter les permissions",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Permissions musicales"
+        ],
+        "summary": "Modifier les permissions et restrictions",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "votePolicy": "PUBLIC",
+                "editPolicy": "PUBLIC",
+                "voteWindowStart": null,
+                "voteWindowEnd": null,
+                "voteLatitude": null,
+                "voteLongitude": null,
+                "voteRadiusMeters": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog": {
+      "get": {
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Catalogue accessible selon abonnement",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        }
+      }
+    },
+    "/api/audio/{filename}": {
+      "get": {
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Fichier WAV gratuit ou Premium autorisé",
+        "responses": {
+          "200": {
+            "description": "Fichier audio WAV",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "206": {
+            "description": "Fichier audio WAV",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "item",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "description": "Gratuit pour FREE. JWT Premium ou lien signé valide pour un morceau Premium."
+      }
+    },
+    "/api/subscription": {
+      "get": {
+        "tags": [
+          "Abonnement"
+        ],
+        "summary": "Consulter son abonnement",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Abonnement"
+        ],
+        "summary": "Changer son abonnement",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "subscription": "PREMIUM"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tracks/events/{eventId}": {
+      "get": {
+        "tags": [
+          "Music Track Vote"
+        ],
+        "summary": "Classement des votes",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Music Track Vote"
+        ],
+        "summary": "Proposer un morceau",
+        "responses": {
+          "201": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "catalogTrackId": "blue-horizon"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tracks/{trackId}": {
+      "delete": {
+        "tags": [
+          "Music Track Vote"
+        ],
+        "summary": "Supprimer une proposition",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "trackId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/tracks/{trackId}/vote": {
+      "post": {
+        "tags": [
+          "Music Track Vote"
+        ],
+        "summary": "Voter pour un morceau",
+        "responses": {
+          "201": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "trackId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "latitude": 48.85,
+                "longitude": 2.35
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Music Track Vote"
+        ],
+        "summary": "Retirer son vote",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "trackId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "latitude": 48.85,
+                "longitude": 2.35
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/playlists/events/{eventId}": {
+      "get": {
+        "tags": [
+          "Music Playlist Editor"
+        ],
+        "summary": "Lister les playlists accessibles",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Music Playlist Editor"
+        ],
+        "summary": "Créer une playlist",
+        "responses": {
+          "201": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "title": "Ma playlist",
+                "description": "",
+                "visibility": "PUBLIC",
+                "editPolicy": "PUBLIC"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/playlists/{playlistId}/policies": {
+      "patch": {
+        "tags": [
+          "Music Playlist Editor"
+        ],
+        "summary": "Modifier les droits de sa playlist",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "visibility": "PUBLIC",
+                "editPolicy": "INVITED_ONLY"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/playlists/{playlistId}": {
+      "delete": {
+        "tags": [
+          "Music Playlist Editor"
+        ],
+        "summary": "Supprimer une playlist",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/playlists/{playlistId}/items": {
+      "post": {
+        "tags": [
+          "Music Playlist Editor"
+        ],
+        "summary": "Ajouter un morceau",
+        "responses": {
+          "201": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "title": "Blue Horizon",
+                "artist": "Music Room"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/playlists/{playlistId}/items/{itemId}": {
+      "delete": {
+        "tags": [
+          "Music Playlist Editor"
+        ],
+        "summary": "Retirer un morceau",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/playlists/{playlistId}/order": {
+      "put": {
+        "tags": [
+          "Music Playlist Editor"
+        ],
+        "summary": "Modifier l'ordre des morceaux",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "itemIds": [],
+                "revision": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessions/events/{eventId}": {
+      "get": {
+        "tags": [
+          "Sessions musicales"
+        ],
+        "summary": "Consulter la session",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/sessions/events/{eventId}/start": {
+      "post": {
+        "tags": [
+          "Sessions musicales"
+        ],
+        "summary": "Préparer depuis les votes ou une playlist",
+        "responses": {
+          "201": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "examples": {
+                "votes": {
+                  "value": {}
+                },
+                "playlist": {
+                  "value": {
+                    "playlistId": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Corps vide : votes. Avec playlistId : lecture de la playlist."
+      }
+    },
+    "/api/sessions/events/{eventId}/control": {
+      "post": {
+        "tags": [
+          "Sessions musicales"
+        ],
+        "summary": "Contrôler la lecture",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "default": {
+            "description": "Erreur API"
+          },
+          "401": {
+            "description": "Authentification requise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "action": "play",
+                "revision": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
