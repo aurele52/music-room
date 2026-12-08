@@ -108,3 +108,22 @@ Les bonus sont en cours de developpement et de validation.
 
 Les fichiers .env et les identifiants ne doivent jamais etre
 ajoutes au depot Git.
+
+## Tooling 
+
+[android studio]("https://developer.android.com/studio/install")
+
+```sh
+wget https://edgedl.me.gvt1.com/android/studio/ide-zips/2026.2.3.6/android-studio-rabbit3-linux.tar.gz
+tar -xvf 
+```
+
+
+```sh
+mkdir -p /var/tmp/$USER/android-avd
+mv ~/.android/avd/* /var/tmp/$USER/android-avd/
+```
+
+```sh
+export ANDROID_AVD_HOME="/var/tmp/$USER/android-avd"
+```
