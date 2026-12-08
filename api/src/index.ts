@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
-import { fileURLToPath } from 'node:url';
+import { audioRouter } from './routes/audio.js';
 import { catalogRouter } from './routes/catalog.js';
 import { subscriptionsRouter } from './routes/subscriptions.js';
 import cors from 'cors';
@@ -77,14 +77,7 @@ app.use('/api/events', eventsRouter);
 app.use('/api/catalog', catalogRouter);
 app.use('/api/subscription', subscriptionsRouter);
 
-app.use('/api/audio', express.static(
-  fileURLToPath(new URL('../audio/', import.meta.url)),
-  {
-    index: false,
-    redirect: false,
-    dotfiles: 'deny'
-  }
-));
+app.use('/api/audio', audioRouter);
 
 app.use('/api/tracks', tracksRouter);
 app.use('/api/playlists', playlistsRouter);

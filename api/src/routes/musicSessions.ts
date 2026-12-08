@@ -5,6 +5,7 @@ import { lockEventMusic } from '../services/eventMusicLock.js'
 import { requireAuth } from '../middleware/requireAuth.js'
 import { notifySessionChanged } from '../realtime.js'
 import { findCatalogTrack } from '../services/musicCatalog.js'
+import { sessionAudioUrl } from '../services/audioAccess.js'
 
 export const musicSessionsRouter = Router()
 musicSessionsRouter.use(requireAuth)
@@ -143,16 +144,28 @@ const sessionSelect = {
 
 // Associer uniquement les morceaux du catalogue local.
 function withAudio<T extends {
-  items: { title: string; artist: string }[]
-}>(session: T) {
+  items: {
+    id: string
+    title: string
+    artist: string
+  }[]
+}>(session: T, canControl: boolean) {
   return {
     ...session,
-    items: session.items.map(item => ({
-      ...item,
-      audioUrl: findCatalogTrack(
+    items: session.items.map(item => {
+      const track = findCatalogTrack(
         item.title, item.artist
-      )?.audioUrl ?? null
-    }))
+      )
+
+      return {
+        ...item,
+        audioUrl: track
+          ? track.premium && canControl
+            ? sessionAudioUrl(item.id, track.id)
+            : track.audioUrl
+          : null
+      }
+    })
   }
 }
 
@@ -193,7 +206,7 @@ musicSessionsRouter.get('/events/:eventId', async (req, res) => {
     res.json({
       ...result,
       session: result.session
-        ? withAudio(result.session)
+        ? withAudio(result.session, result.canControl)
         : null
     })
   } catch (error) {
@@ -295,7 +308,7 @@ musicSessionsRouter.post('/events/:eventId/start', async (req, res) => {
     })
 
     void notifySessionChanged(eventId)
-    res.status(201).json({ session: withAudio(session) })
+    res.status(201).json({ session: withAudio(session, true) })
   } catch (error) {
     handleError(res, error)
   }
@@ -476,7 +489,7 @@ musicSessionsRouter.post('/events/:eventId/control', async (req, res) => {
     })
 
     void notifySessionChanged(eventId)
-    res.json({ session: withAudio(session) })
+    res.json({ session: withAudio(session, true) })
   } catch (error) {
     handleError(res, error)
   }

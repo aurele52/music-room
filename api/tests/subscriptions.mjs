@@ -103,6 +103,40 @@ test('Music Room - abonnements et catalogue Premium', async t => {
       )
     })
 
+    const premiumAudio =
+      `${base}/api/audio/cosmic-journey.wav`
+
+    async function audioStatus(url, headers = {}) {
+      const response = await fetch(url, { headers })
+      await response.arrayBuffer()
+      return response.status
+    }
+
+    await t.test('Audio Premium public refuse', async () => {
+      assert.equal(
+        await audioStatus(premiumAudio),
+        403
+      )
+    })
+
+    await t.test('Audio Premium refuse en gratuit', async () => {
+      assert.equal(
+        await audioStatus(premiumAudio, {
+          Authorization: `Bearer ${token}`
+        }),
+        403
+      )
+    })
+
+    await t.test('Audio gratuit toujours disponible', async () => {
+      assert.equal(
+        await audioStatus(
+          `${base}/api/audio/blue-horizon.wav`
+        ),
+        200
+      )
+    })
+
     await t.test('Nouveau compte gratuit', async () => {
       const result = await request('GET', '/subscription')
 
@@ -142,6 +176,15 @@ test('Music Room - abonnements et catalogue Premium', async t => {
 
       assert.equal(result.status, 200)
       assert.equal(result.body.subscription, 'PREMIUM')
+    })
+
+    await t.test('Audio autorise pour un abonne Premium', async () => {
+      assert.equal(
+        await audioStatus(premiumAudio, {
+          Authorization: `Bearer ${token}`
+        }),
+        200
+      )
     })
 
     await t.test('Abonnement persistant en base', async () => {
@@ -276,9 +319,69 @@ test('Music Room - abonnements et catalogue Premium', async t => {
 
       assert.equal(result.status, 201)
 
+      const session = result.body.session
+      const url = new URL(
+        session.items[0].audioUrl,
+        base
+      )
+
       assert.equal(
-        result.body.session.items[0].audioUrl,
+        url.pathname,
         '/api/audio/cosmic-journey.wav'
+      )
+
+      assert.ok(url.searchParams.get('signature'))
+
+      // Lecture conservee apres le retour en FREE.
+      assert.equal(
+        await audioStatus(url),
+        200
+      )
+
+      // Le lecteur peut demander une portion du WAV.
+      assert.equal(
+        await audioStatus(url, {
+          Range: 'bytes=0-31'
+        }),
+        206
+      )
+
+      const forged = new URL(url)
+
+      forged.searchParams.set(
+        'signature',
+        '0'.repeat(64)
+      )
+
+      assert.equal(
+        await audioStatus(forged),
+        403
+      )
+
+      // La signature ne permet pas de lire un autre titre.
+      const other = new URL(url)
+      other.pathname = '/api/audio/deep-pulse.wav'
+
+      assert.equal(
+        await audioStatus(other),
+        403
+      )
+
+      const stopped = await request(
+        'POST',
+        `/sessions/events/${event.id}/control`,
+        {
+          action: 'stop',
+          revision: session.revision
+        }
+      )
+
+      assert.equal(stopped.status, 200)
+
+      // Une session arretee ne donne plus acces a l'audio.
+      assert.equal(
+        await audioStatus(url),
+        403
       )
     })
 
