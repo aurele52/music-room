@@ -30,7 +30,7 @@ export default function ProfileContent({
       subtitle={session.user.email}
     >
       {token ? (
-        <SubscriptionSettings key={token} token={token} />
+        <SubscriptionSettings key={`subscription:${token}`} token={token} />
       ) : null}
 
 
@@ -56,7 +56,7 @@ export default function ProfileContent({
 
 
       {token ? (
-        <KnownDevices key={token} token={token} />
+        <KnownDevices key={`devices:${token}`} token={token} />
       ) : null}
 
       <ProfileAccountActions state={state} />

@@ -1,5 +1,3 @@
-import { useState } from 'react'
-import SessionPlaylistEditor from './SessionPlaylistEditor'
 import {
   ActivityIndicator,
   Text,
@@ -9,29 +7,22 @@ import { router } from 'expo-router'
 import { Screen } from '../../../ui/Screen'
 import { Action, Notice } from '../../../ui/Controls'
 import { theme } from '../../../ui/theme'
-import { apiOrigin } from '../../../lib/api'
 import type { LiveSessionState } from '../hooks/useLiveSession'
 import CurrentTrack from './CurrentTrack'
 import SessionAudio from './SessionAudio'
-import SessionControls from './SessionControls'
 import PrepareSession from './PrepareSession'
 import { styles } from './playerStyles'
 
 export default function LiveSessionContent({
   state
 }: { state: LiveSessionState }) {
-  const [editing, setEditing] = useState(false)
-
   const {
     eventId,
     data,
     loading,
     error,
     message,
-    live,
-    currentTrack,
-    canOperate,
-    control
+    live
   } = state
 
   return (
@@ -84,38 +75,11 @@ export default function LiveSessionContent({
 
           <CurrentTrack state={state} />
 
-          {data?.canControl &&
-            live.state !== 'STOPPED' &&
-            currentTrack?.audioUrl ? (
-              <SessionAudio
-                key={`${live.id}:${currentTrack.id}`}
-                url={`${apiOrigin()}${currentTrack.audioUrl}`}
-                playing={live.state === 'PLAYING'}
-                canReportEnd={canOperate}
-                onEnded={() => control('ended')}
-              />
-            ) : null}
-
-
-          <SessionControls state={state} />
+          <SessionAudio state={state} />
         </>
       ) : null}
 
       <PrepareSession state={state} />
-
-      <Action
-        secondary
-        label={editing
-          ? 'Fermer les playlists'
-          : 'Afficher les playlists'}
-        onPress={() => setEditing(value => !value)}
-      />
-
-      {editing ? (
-        <SessionPlaylistEditor
-          canPrepare={Boolean(data?.canControl)}
-        />
-      ) : null}
 
       <Action
         label="Proposer des morceaux et voter"

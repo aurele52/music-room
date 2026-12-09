@@ -18,6 +18,7 @@ type ControlAction =
   | 'play'
   | 'pause'
   | 'next'
+  | 'previous'
   | 'ended'
   | 'stop'
 
@@ -415,7 +416,7 @@ musicSessionsRouter.post('/events/:eventId/control', async (req, res) => {
   const userId: string = res.locals.userId
 
   const allowed: ControlAction[] = [
-    'play', 'pause', 'next', 'ended', 'stop'
+    'play', 'pause', 'next', 'previous', 'ended', 'stop'
   ]
 
   if (!validId(eventId)) {
@@ -489,6 +490,17 @@ musicSessionsRouter.post('/events/:eventId/control', async (req, res) => {
             throw new SessionError(409, 'Session déjà en pause')
           }
           state = 'PAUSED'
+          break
+
+        case 'previous':
+          if (currentIndex <= 0) {
+            throw new SessionError(
+              409,
+              'Premier morceau atteint'
+            )
+          }
+
+          currentIndex--
           break
 
         case 'ended':

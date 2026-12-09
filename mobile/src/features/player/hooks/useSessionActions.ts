@@ -71,7 +71,7 @@ export function useSessionActions(source: SessionData) {
     }
   }
 
-  function start() {
+  function start(playlistId?: string) {
     if (
       !data?.canControl ||
       busy ||
@@ -88,8 +88,8 @@ export function useSessionActions(source: SessionData) {
       ) return
 
       void perform(
-        () => startMusicSession(eventId, token),
-        'Session préparée depuis le classement.'
+        () => startMusicSession(eventId, token, playlistId),
+        playlistId ? 'Session préparée depuis la playlist.' : 'Session préparée depuis le classement.'
       )
     }
 
@@ -100,7 +100,7 @@ export function useSessionActions(source: SessionData) {
 
     Alert.alert(
       'Remplacer la session actuelle ?',
-      'Cette action relancera la session depuis le classement.',
+      playlistId ? 'Cette action relancera la session depuis la playlist.' : 'Cette action relancera la session depuis le classement.',
       [
         { text: 'Annuler', style: 'cancel' },
         {

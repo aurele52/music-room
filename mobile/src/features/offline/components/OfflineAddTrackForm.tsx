@@ -17,27 +17,47 @@ interface Props {
 export default function OfflineAddTrackForm({
   state, playlist, editable
 }: Props) {
+  if (!editable) return null
+
+  if (state.adding !== playlist.id) {
+    return (
+      <Action
+        label="Ajouter un morceau"
+        secondary
+        onPress={() => state.openAdd(playlist.id)}
+      />
+    )
+  }
+
+  return (
+    <AddTrackFields
+      key={JSON.stringify([state.userId, playlist.id])}
+      state={state}
+      playlist={playlist}
+    />
+  )
+}
+
+function AddTrackFields({
+  state, playlist
+}: Omit<Props, 'editable'>) {
   const {
-    adding, setAdding, title, setTitle, artist,
-    setArtist, edit, openAdd, busy
+    setAdding, title, setTitle, artist,
+    setArtist, edit, busy
   } = state
 
   const [saved, setSaved] = useState<CatalogTrack[]>([])
 
   useEffect(() => {
     let active = true
-    setSaved([])
-
-    if (adding === playlist.id) {
-      void loadCatalogLibrary(state.userId)
-        .then(library => {
-          if (active) setSaved(libraryChoices(library))
-        })
-        .catch(() => {})
-    }
+    void loadCatalogLibrary(state.userId)
+      .then(library => {
+        if (active) setSaved(libraryChoices(library))
+      })
+      .catch(() => {})
 
     return () => { active = false }
-  }, [state.userId, adding, playlist.id])
+  }, [state.userId])
 
   const tracks = [...localCatalog, ...saved].filter(track =>
     !playlist.items.some(item =>
@@ -52,16 +72,6 @@ export default function OfflineAddTrackForm({
 
   return (
     <>
-      {editable && adding !== playlist.id ? (
-        <Action
-          label="Ajouter un morceau"
-          secondary
-          onPress={() => openAdd(playlist.id)}
-        />
-      ) : null}
-
-      {editable && adding === playlist.id ? (
-        <>
           <CatalogSelector
             tracks={tracks}
             selectedId={selected?.id ?? ''}
@@ -95,8 +105,6 @@ export default function OfflineAddTrackForm({
             secondary
             onPress={() => setAdding(null)}
           />
-        </>
-      ) : null}
     </>
   )
 }

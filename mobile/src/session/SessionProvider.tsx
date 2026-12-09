@@ -169,8 +169,6 @@ export function SessionProvider({
   useEffect(() => {
     let active = true
 
-    setFailure(false)
-
     void loadServerConfiguration()
       .then(() => {
         if (active) setReady(true)
@@ -198,7 +196,10 @@ export function SessionProvider({
         {failure ? (
           <Button
             title="Réessayer"
-            onPress={() => setAttempt(n => n + 1)}
+            onPress={() => {
+              setFailure(false)
+              setAttempt(n => n + 1)
+            }}
           />
         ) : null}
       </View>

@@ -29,9 +29,6 @@ export default function KnownDevices({
     const current = () =>
       active && isCurrentSessionToken(token)
 
-    setLoading(true)
-    setError('')
-
     void (async () => {
       try {
         const id = await registerKnownDevice(token)
@@ -104,7 +101,11 @@ export default function KnownDevices({
         secondary
         label="Actualiser les appareils"
         disabled={loading}
-        onPress={() => setRefresh(value => value + 1)}
+        onPress={() => {
+          setLoading(true)
+          setError('')
+          setRefresh(value => value + 1)
+        }}
       />
     </View>
   )

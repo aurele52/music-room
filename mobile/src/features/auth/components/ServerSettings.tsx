@@ -79,7 +79,7 @@ export default function ServerSettings() {
 
           <Notice>
             Le changement de serveur redémarre
-            l'application et demande une nouvelle connexion.
+            l&apos;application et demande une nouvelle connexion.
           </Notice>
 
           {message ? <Notice>{message}</Notice> : null}

@@ -19,9 +19,20 @@ test('Adresse locale autorisee en developpement', () => {
   )
 })
 
-test('Adresse HTTP distante refusee', () => {
+test('Adresse HTTP distante autorisee', () => {
+  assert.equal(
+    normalizeApiOrigin('http://example.test', true),
+    'http://example.test'
+  )
+  assert.equal(
+    normalizeApiOrigin('http://example.test', false),
+    'http://example.test'
+  )
+})
+
+test('Protocole autre que HTTP ou HTTPS refuse', () => {
   assert.throws(() =>
-    normalizeApiOrigin('http://example.test', true)
+    normalizeApiOrigin('ftp://example.test')
   )
 })
 

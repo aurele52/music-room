@@ -2,12 +2,15 @@ import type { ReactNode } from 'react'
 import { usePathname } from 'expo-router'
 import {
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
   StyleSheet,
   Text,
   View
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { theme } from './theme'
+import { showsMainNavigation } from './MainNavigation'
 import { useSession } from '../session/SessionProvider'
 
 export function Screen({
@@ -28,13 +31,8 @@ export function Screen({
       Boolean(session.offlineUserId)
     )
 
-  const hasTabs = [
-    '/home',
-    '/events',
-    '/discover',
-    '/friends',
-    '/profile'
-  ].includes(pathname)
+  const hasTabs = session.status === 'authenticated' &&
+    showsMainNavigation(pathname)
 
   return (
     <SafeAreaView
@@ -43,39 +41,45 @@ export function Screen({
         ? ['top', 'left', 'right']
         : ['top', 'bottom', 'left', 'right']}
     >
-      <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          hasTabs && styles.tabContent
-        ]}
-        keyboardShouldPersistTaps="handled"
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
       >
-        <View style={styles.brandRow}>
-          <Text style={styles.brand}>MUSIC ROOM</Text>
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={[
+            styles.content,
+            hasTabs && styles.tabContent
+          ]}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.brandRow}>
+            <Text style={styles.brand}>MUSIC ROOM</Text>
 
-          {offline ? (
-            <View
-              style={styles.offlineStatus}
-              accessibilityLabel="Mode hors ligne"
-            >
-              <View style={styles.wifiIcon}>
-                <View style={styles.wifiOuter} />
-                <View style={styles.wifiInner} />
-                <View style={styles.wifiDot} />
-                <View style={styles.wifiSlash} />
+            {offline ? (
+              <View
+                style={styles.offlineStatus}
+                accessibilityLabel="Mode hors ligne"
+              >
+                <View style={styles.wifiIcon}>
+                  <View style={styles.wifiOuter} />
+                  <View style={styles.wifiInner} />
+                  <View style={styles.wifiDot} />
+                  <View style={styles.wifiSlash} />
+                </View>
+                <Text style={styles.offlineText}>
+                  HORS LIGNE
+                </Text>
               </View>
-              <Text style={styles.offlineText}>
-                HORS LIGNE
-              </Text>
-            </View>
+            ) : null}
+          </View>
+          <Text style={styles.title}>{title}</Text>
+          {subtitle ? (
+            <Text style={styles.subtitle}>{subtitle}</Text>
           ) : null}
-        </View>
-        <Text style={styles.title}>{title}</Text>
-        {subtitle ? (
-          <Text style={styles.subtitle}>{subtitle}</Text>
-        ) : null}
-        <View style={styles.body}>{children}</View>
-      </ScrollView>
+          <View style={styles.body}>{children}</View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   )
 }

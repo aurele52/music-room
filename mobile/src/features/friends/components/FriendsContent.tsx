@@ -1,4 +1,3 @@
-import { router } from 'expo-router'
 import { Screen } from '../../../ui/Screen'
 import { Action, Notice } from '../../../ui/Controls'
 import type { FriendsState } from '../hooks/useFriends'
@@ -25,12 +24,6 @@ export default function FriendsContent({
       title="Mes amis"
       subtitle="Retrouve tes amis et découvre des utilisateurs."
     >
-      <Action
-        label="Retour aux événements"
-        secondary
-        onPress={() => router.replace('/events')}
-      />
-
       {error ? <Notice error>{error}</Notice> : null}
       {message ? <Notice>{message}</Notice> : null}
 

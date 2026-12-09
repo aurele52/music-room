@@ -1,6 +1,7 @@
 import CatalogLibrarySync from '../features/profile/CatalogLibrarySync'
 import KnownDeviceRegistration from '../features/profile/KnownDeviceRegistration'
-import { Platform } from 'react-native'
+import { Platform, View } from 'react-native'
+import MainNavigation from '../ui/MainNavigation'
 import Constants from 'expo-constants'
 import { configureMobileLogging } from '../lib/api'
 import { Stack } from 'expo-router'
@@ -13,10 +14,13 @@ export default function RootLayout() {
   return (
     <SessionProvider>
       <StatusBar style="light" />
-      <Stack screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: theme.background }
-      }} />
+      <View style={{ flex: 1, backgroundColor: theme.background }}>
+        <Stack screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: theme.background }
+        }} />
+        <MainNavigation />
+      </View>
       <CatalogLibrarySync />
       <NearbyEvents />
       <KnownDeviceRegistration />

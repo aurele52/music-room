@@ -60,6 +60,7 @@ export type MusicSessionAction =
   | 'play'
   | 'pause'
   | 'next'
+  | 'previous'
   | 'ended'
   | 'stop'
 
