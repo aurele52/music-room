@@ -10,7 +10,11 @@ install_pnpm:
 	curl -fsSL https://get.pnpm.io/install.sh | env PNPM_HOME="$(PNPM_TEMPORARY_HOME)" sh -
 
 clean:
-	rm -rf "$(PNPM_TEMPORARY_HOME)"
+	$(PROVIDER) compose down --volumes --remove-orphans
+	bash scripts/portable-tailscale.sh clean
+	@p=$(PNPM_TEMPORARY_HOME); if [ -d "$$p" ] && [ -O "$$p" ]; then rm -rf -- "$$p"; fi
+	rm -rf -- "/tmp/pnpm-$$(id -u)"
+	@echo "Nettoyage Music Room termine."
 
 install:
 	$(MANAGER) install --frozen-lockfile
@@ -82,3 +86,10 @@ db-ready: db
 	done; \
 	echo "ERREUR : PostgreSQL indisponible"; \
 	exit 1
+
+.PHONY: install_tailscale clean
+
+TAILSCALE_VERSION ?= 1.106.4
+
+install_tailscale:
+	bash scripts/portable-tailscale.sh install "$(TAILSCALE_VERSION)"
