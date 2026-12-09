@@ -7,11 +7,11 @@ import {
   canManagePlaylistItems,
   canEditPlaylistItems,
   canChangePlaylistPermissions
-} from '../src/lib/musicPlaylistActions'
+} from '../src/shared/music/musicPlaylistActions'
 import type {
   MusicPlaylist,
   PlaylistListing
-} from '../src/lib/musicPlaylists'
+} from '../src/shared/music/musicPlaylists'
 
 const a = '123e4567-e89b-42d3-a456-426614174201'
 const b = '123e4567-e89b-42d3-a456-426614174202'

@@ -1,3 +1,3 @@
-import PlaylistsScreen from '../../features/playlists/PlaylistsScreen'
+import PlaylistsScreen from '../../pages/events/playlists/PlaylistsScreen'
 
 export default PlaylistsScreen

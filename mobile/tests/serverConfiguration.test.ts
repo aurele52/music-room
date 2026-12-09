@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {
   normalizeApiOrigin,
   scopeForOrigin
-} from '../src/lib/api'
+} from '../src/shared/api/api'
 
 test('Adresse HTTPS normalisee', () => {
   assert.equal(

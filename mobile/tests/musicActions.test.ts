@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {
   mobileCanVote,
   proposeCatalogTrack
-} from '../src/lib/musicActions'
-import type { MusicTrackListing } from '../src/lib/musicTracks'
+} from '../src/pages/events/track-vote/lib/musicActions'
+import type { MusicTrackListing } from '../src/shared/music/musicTracks'
 
 const listing: MusicTrackListing = {
   tracks: [],

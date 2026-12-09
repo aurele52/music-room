@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import type { MusicEvent } from '../src/lib/api'
+import type { MusicEvent } from '../src/shared/api/api'
 import {
   createDiscovery,
   decodeAdvertisement,
   isNearbyEvent
-} from '../src/lib/iot/discovery'
+} from '../src/pages/discover/nearby-events/lib/discovery'
 
 const id = '00112233-4455-4677-8899-aabbccddeeff'
 const now = Date.parse('2026-11-27T12:00:00Z')

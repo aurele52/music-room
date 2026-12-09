@@ -1,3 +1,3 @@
-import FriendsScreen from '../../features/friends/FriendsScreen'
+import FriendsScreen from '../../pages/friends/FriendsScreen'
 
 export default FriendsScreen

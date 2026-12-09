@@ -6,7 +6,7 @@ import {
   suggestedEventDate,
   withCalendarDate,
   withClockTime
-} from '../src/lib/eventDraft'
+} from '../src/shared/events/eventDraft'
 
 test('changement de date conserve heure et minute', () => {
   const current = new Date(2035, 5, 15, 20, 45)

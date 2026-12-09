@@ -1,16 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import type { MusicEvent } from '../src/lib/api'
+import type { MusicEvent } from '../src/shared/api/api'
 import type {
   PlaylistListing
-} from '../src/lib/musicPlaylists'
+} from '../src/shared/music/musicPlaylists'
 
 import {
   CACHE_TTL,
   createSnapshot,
   readSnapshot
-} from '../src/lib/offline/cachePolicy'
+} from '../src/offline/cachePolicy'
 
 const now = Date.parse('2026-11-27T12:00:00Z')
 

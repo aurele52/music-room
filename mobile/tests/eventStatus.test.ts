@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {
   participationStatusLabel,
   participationActionLabel
-} from '../src/lib/eventStatus'
+} from '../src/pages/events/lib/eventStatus'
 
 test('statut en attente', () => {
   assert.equal(

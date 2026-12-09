@@ -4,12 +4,12 @@ import assert from 'node:assert/strict'
 import {
   decodeCachedEvents,
   removeExpiredEvents
-} from '../src/lib/offline/cachedEvents'
+} from '../src/offline/cachedEvents'
 
 import {
   readSnapshot,
   type PlaylistSnapshot
-} from '../src/lib/offline/cachePolicy'
+} from '../src/offline/cachePolicy'
 
 const now = Date.parse('2026-11-27T12:00:00Z')
 const id = '00112233-4455-4677-8899-aabbccddeeff'

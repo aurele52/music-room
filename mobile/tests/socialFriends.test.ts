@@ -8,7 +8,7 @@ import {
   validSocialId,
   type SocialLists,
   type SearchUser
-} from '../src/lib/socialFriends'
+} from '../src/pages/friends/lib/socialFriends'
 
 const alice =
   '12345678-1234-4234-8234-123456789abc'

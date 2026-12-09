@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   advanceAudioCompletion
-} from '../src/features/player/audioCompletion'
+} from '../src/pages/events/local-session/lib/audioCompletion'
 
 test('aucune commande pendant la lecture', () => {
   const state = advanceAudioCompletion(

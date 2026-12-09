@@ -1,19 +1,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { ApiError } from '../src/lib/api'
+import { ApiError } from '../src/shared/api/api'
 
 import {
   createPlaylistSync
-} from '../src/lib/offline/playlistSync'
+} from '../src/offline/playlistSync'
 
 import {
   buildSyncRequest
-} from '../src/lib/offline/syncApi'
+} from '../src/offline/syncApi'
 
 import type {
   QueueEntry
-} from '../src/lib/offline/queue'
+} from '../src/offline/queue'
 
 const userId = '00112233-4455-4677-8899-aabbccddee01'
 const eventId = '00112233-4455-4677-8899-aabbccddee02'

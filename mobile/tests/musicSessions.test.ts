@@ -5,7 +5,7 @@ import {
   currentSessionTrack,
   validSessionEventId,
   type MusicSession
-} from '../src/lib/musicSessions'
+} from '../src/pages/events/lib/musicSessions'
 
 const eventId =
   '12345678-1234-4234-8234-123456789abc'

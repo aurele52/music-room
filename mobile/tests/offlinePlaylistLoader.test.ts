@@ -1,14 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ApiError, type MusicEvent } from '../src/lib/api'
-import type { PlaylistListing } from '../src/lib/musicPlaylists'
+import { ApiError, type MusicEvent } from '../src/shared/api/api'
+import type { PlaylistListing } from '../src/shared/music/musicPlaylists'
 import {
   createSnapshot,
   type PlaylistSnapshot
-} from '../src/lib/offline/cachePolicy'
+} from '../src/offline/cachePolicy'
 import {
   createPlaylistLoader
-} from '../src/lib/offline/playlistLoader'
+} from '../src/pages/events/playlists/offline/playlistLoader'
 
 const id = '00112233-4455-4677-8899-aabbccddeeff'
 const now = Date.parse('2026-11-27T12:00:00Z')

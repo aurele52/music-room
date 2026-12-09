@@ -1,7 +1,7 @@
 import {
   inspectResolution,
   canCloseSatisfied
-} from '../src/lib/offline/conflictResolution'
+} from '../src/offline/conflictResolution'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
@@ -11,20 +11,20 @@ import {
   moveOfflineTrack,
   findPendingForPlaylist,
   prepareCurrentOfflineEdit
-} from '../src/lib/offline/localEdits'
+} from '../src/offline/localEdits'
 
 import {
   readSnapshot,
   type PlaylistSnapshot
-} from '../src/lib/offline/cachePolicy'
+} from '../src/offline/cachePolicy'
 
 import type {
   QueueEntry
-} from '../src/lib/offline/queue'
+} from '../src/offline/queue'
 
 import type {
   MusicPlaylist
-} from '../src/lib/musicPlaylists'
+} from '../src/shared/music/musicPlaylists'
 
 const userId = '00112233-4455-4677-8899-aabbccddee01'
 const eventId = '00112233-4455-4677-8899-aabbccddee02'

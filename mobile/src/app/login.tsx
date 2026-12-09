@@ -1,3 +1,3 @@
-import LoginScreen from '../features/auth/LoginScreen'
+import LoginScreen from '../pages/auth/LoginScreen'
 
 export default LoginScreen

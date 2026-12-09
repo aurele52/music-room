@@ -9,12 +9,12 @@ import {
   validMusicPolicyEventId,
   type MusicPolicies,
   type MusicPolicyForm
-} from '../src/lib/musicPolicies'
+} from '../src/pages/events/policies/lib/musicPolicies'
 
 import {
   musicPoliciesToLocalForm,
   localMusicPolicyFormToApiForm
-} from '../src/lib/musicPolicies'
+} from '../src/pages/events/policies/lib/musicPolicies'
 
 const eventId = '12345678-1234-4234-8234-123456789abc'
 

@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import {
   requireEventId,
   requireFriendId
-} from '../src/lib/eventParticipation'
+} from '../src/pages/events/lib/eventParticipation'
 import {
   buildEventPayload,
   formatLocalDateTime,
   type EventDraft
-} from '../src/lib/eventDraft'
+} from '../src/shared/events/eventDraft'
 
 const id = '123e4567-e89b-42d3-a456-426614174000'
 

@@ -1,3 +1,3 @@
-import TrackVoteScreen from '../../features/voting/TrackVoteScreen'
+import TrackVoteScreen from '../../pages/events/track-vote/TrackVoteScreen'
 
 export default TrackVoteScreen

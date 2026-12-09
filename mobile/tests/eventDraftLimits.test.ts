@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {
   buildEventPayload,
   type EventDraft
-} from '../src/lib/eventDraft'
+} from '../src/shared/events/eventDraft'
 
 const now = new Date('2030-01-01T00:00:00.000Z')
 

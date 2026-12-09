@@ -4,7 +4,7 @@ import {
   buildVoteBody,
   validatePositionTimestamp,
   validateVoteCoordinates
-} from '../src/lib/voteCoordinates'
+} from '../src/pages/events/track-vote/lib/voteCoordinates'
 
 const valid = {
   latitude: 48.8566,

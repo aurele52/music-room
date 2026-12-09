@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createLatestRequestGate } from '../src/lib/latestRequestGate'
+import { createLatestRequestGate } from '../src/shared/utils/latestRequestGate'
 
 function deferred<T>() {
   let resolve!: (value: T) => void

@@ -6,7 +6,7 @@ import { io } from 'socket.io-client'
 import { PrismaClient } from '@prisma/client'
 import {
   createEventRealtimeManager
-} from '../../mobile/src/lib/eventRealtime'
+} from '../../mobile/src/shared/realtime/eventRealtime'
 
 const base = process.env.TEST_API_URL
 if (base !== 'http://127.0.0.1:3199') {

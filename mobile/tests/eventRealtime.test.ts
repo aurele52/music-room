@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import type { Socket } from 'socket.io-client'
 import {
   createEventRealtimeManager
-} from '../src/lib/eventRealtime'
+} from '../src/shared/realtime/eventRealtime'
 
 const eventId =
   '123e4567-e89b-42d3-a456-426614174201'

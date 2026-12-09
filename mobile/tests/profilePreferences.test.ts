@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseList } from '../src/features/profile/profilePreferences'
+import { parseList } from '../src/pages/profile/lib/profilePreferences'
 
 test('preferences : liste vide', () => {
   assert.deepEqual(parseList(''), [])

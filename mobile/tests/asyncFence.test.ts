@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createAsyncFence } from '../src/lib/asyncFence'
+import { createAsyncFence } from '../src/shared/utils/asyncFence'
 
 function deferred<T>() {
   let resolve!: (value: T) => void

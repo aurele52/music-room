@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 
 import {
   parsePlaylistListing
-} from '../src/lib/musicPlaylists'
+} from '../src/shared/music/musicPlaylists'
 
 const listing = {
   playlists: [],

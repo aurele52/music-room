@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { decodeBeacon } from '../src/lib/iot/beacon'
+import { decodeBeacon } from '../src/pages/discover/nearby-events/lib/beacon'
 
 const uuid = '00112233-4455-4677-8899-aabbccddeeff'
 const packet = Buffer.from(

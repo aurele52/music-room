@@ -1,14 +1,14 @@
-import CatalogLibrarySync from '../features/profile/CatalogLibrarySync'
-import KnownDeviceRegistration from '../features/profile/KnownDeviceRegistration'
+import CatalogLibrarySync from '../shared/catalog/CatalogLibrarySync'
+import KnownDeviceRegistration from '../pages/profile/devices/KnownDeviceRegistration'
 import { Platform, View } from 'react-native'
 import MainNavigation from '../ui/MainNavigation'
 import Constants from 'expo-constants'
-import { configureMobileLogging } from '../lib/api'
+import { configureMobileLogging } from '../shared/api/api'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { SessionProvider } from '../session/SessionProvider'
 import { theme } from '../ui/theme'
-import NearbyEvents from '../features/discovery/NearbyEvents'
+import NearbyEvents from '../pages/discover/nearby-events/NearbyEvents'
 
 export default function RootLayout() {
   return (

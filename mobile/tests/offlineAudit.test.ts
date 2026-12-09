@@ -5,7 +5,7 @@ import {
   api,
   ApiError,
   setUnauthorizedHandler
-} from '../src/lib/api'
+} from '../src/shared/api/api'
 
 import {
   cacheUserGeneration,
@@ -14,7 +14,7 @@ import {
   setCacheSessionGuard,
   subscribeSyncChanges,
   notifySyncChange
-} from '../src/lib/offline/syncChanges'
+} from '../src/offline/syncChanges'
 
 test('offline audit: invalidates all old loads for one account', () => {
   const alice = cacheUserGeneration('alice')

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ApiError } from '../src/lib/api'
+import { ApiError } from '../src/shared/api/api'
 import {
   SessionManager
 } from '../src/session/SessionManager'

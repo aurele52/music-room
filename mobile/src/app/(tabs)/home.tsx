@@ -1,3 +1,3 @@
-import DashboardScreen from '../../features/home/DashboardScreen'
+import DashboardScreen from '../../pages/home/components/DashboardScreen'
 
 export default DashboardScreen

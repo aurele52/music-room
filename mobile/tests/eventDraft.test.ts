@@ -4,7 +4,7 @@ import {
   buildEventPayload,
   parseLocalDateTime,
   type EventDraft
-} from '../src/lib/eventDraft'
+} from '../src/shared/events/eventDraft'
 
 const future: EventDraft = {
   title: '  Soirée test  ',

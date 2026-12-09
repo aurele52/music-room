@@ -1,3 +1,3 @@
-import RegisterScreen from '../features/auth/RegisterScreen'
+import RegisterScreen from '../pages/auth/RegisterScreen'
 
 export default RegisterScreen

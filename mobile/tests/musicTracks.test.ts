@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {
   parseMusicTrackListing,
   validMusicEventId
-} from '../src/lib/musicTracks'
+} from '../src/shared/music/musicTracks'
 
 const firstId = '123e4567-e89b-42d3-a456-426614174011'
 const secondId = '123e4567-e89b-42d3-a456-426614174012'

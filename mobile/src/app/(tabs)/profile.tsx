@@ -1,3 +1,3 @@
-import ProfileScreen from '../../features/profile/ProfileScreen'
+import ProfileScreen from '../../pages/profile/ProfileScreen'
 
 export default ProfileScreen

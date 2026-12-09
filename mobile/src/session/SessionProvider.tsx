@@ -1,19 +1,19 @@
-import { closeFriendsRealtimeForToken } from '../lib/friendsRealtime'
-import { clearUserCache } from '../lib/offline/database'
+import { closeFriendsRealtimeForToken } from '../shared/realtime/friendsRealtime'
+import { clearUserCache } from '../offline/database'
 import {
   invalidateUserCacheGeneration,
   serializeCache,
   setCacheSessionGuard
-} from '../lib/offline/syncChanges'
+} from '../offline/syncChanges'
 import {
   AppState, View, Text, Button
 } from 'react-native'
 import {
   loadServerConfiguration
-} from '../lib/serverConfiguration'
+} from '../shared/api/serverConfiguration'
 import NetInfo from '@react-native-community/netinfo'
-import { createAutoSync } from '../lib/offline/autoSync'
-import { synchronizePendingOperations } from '../lib/offline/syncService'
+import { createAutoSync } from '../offline/autoSync'
+import { synchronizePendingOperations } from '../offline/syncService'
 import {
   createContext,
   useContext,
@@ -23,7 +23,7 @@ import {
   type ReactNode
 } from 'react'
 import * as SecureStore from 'expo-secure-store'
-import { closeRealtimeForToken } from '../lib/eventRealtime'
+import { closeRealtimeForToken } from '../shared/realtime/eventRealtime'
 import {
   api,
   setUnauthorizedHandler,
@@ -31,7 +31,7 @@ import {
   apiOrigin,
   serverStorageSuffix,
   type User
-} from '../lib/api'
+} from '../shared/api/api'
 import {
   SessionManager,
   type SessionState

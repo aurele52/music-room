@@ -10,7 +10,7 @@ import {
   createPendingQueue,
   type QueueRow,
   type QueueInput
-} from '../src/lib/offline/queue'
+} from '../src/offline/queue'
 
 const alice = '00112233-4455-4677-8899-aabbccddee01'
 const bob = '00112233-4455-4677-8899-aabbccddee02'

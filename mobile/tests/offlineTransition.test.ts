@@ -5,7 +5,7 @@ import {
   api,
   ApiError,
   setApiOffline
-} from '../src/lib/api'
+} from '../src/shared/api/api'
 
 test('Basculement hors ligne sans perte de session', async () => {
   const user = {

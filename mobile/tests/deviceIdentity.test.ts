@@ -4,7 +4,7 @@ import {
   installationPattern,
   newInstallationId,
   cleanDeviceText
-} from '../src/lib/deviceIdentity'
+} from '../src/pages/profile/devices/deviceIdentity'
 
 test('Identifiants installation valides', () => {
   for (let i = 0; i < 100; i++) {

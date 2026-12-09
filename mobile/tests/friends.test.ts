@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {
   confirmedFriends,
   type FriendsResponse
-} from '../src/lib/friends'
+} from '../src/shared/social/friends'
 
 const aliceId = '123e4567-e89b-42d3-a456-426614174001'
 const bobId = '123e4567-e89b-42d3-a456-426614174002'

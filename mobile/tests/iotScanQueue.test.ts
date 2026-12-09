@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createScanQueue } from '../src/lib/iot/scanQueue'
+import { createScanQueue } from '../src/pages/discover/nearby-events/lib/scanQueue'
 
 test('iot scan: serializes native start and stop', async () => {
   const queue = createScanQueue()

@@ -1,3 +1,3 @@
-import InvitationsScreen from '../features/events/InvitationsScreen'
+import InvitationsScreen from '../pages/events/invitations/InvitationsScreen'
 
 export default InvitationsScreen

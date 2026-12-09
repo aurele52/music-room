@@ -1,3 +1,3 @@
-import EventsScreen from '../../features/events/EventsScreen'
+import EventsScreen from '../../pages/events/EventsScreen'
 
 export default EventsScreen

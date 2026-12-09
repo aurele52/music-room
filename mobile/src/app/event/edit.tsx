@@ -1,3 +1,3 @@
-import EventEditScreen from '../../features/events/EventEditScreen'
+import EventEditScreen from '../../pages/events/EventEditScreen'
 
 export default EventEditScreen

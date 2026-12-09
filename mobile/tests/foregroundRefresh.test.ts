@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import type { AppStateStatus } from 'react-native'
 import {
   subscribeForegroundRefresh
-} from '../src/lib/foregroundRefresh'
+} from '../src/pages/events/lib/foregroundRefresh'
 
 class FakeAppState {
   currentState: AppStateStatus

@@ -14,7 +14,7 @@ import {
   suggestedEventDate,
   withCalendarDate,
   withClockTime
-} from '../lib/eventDraft'
+} from '../shared/events/eventDraft'
 import { Action } from './Controls'
 import { theme } from './theme'
 

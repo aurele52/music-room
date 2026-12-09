@@ -4,7 +4,7 @@ import {
   buildPlaylistDraft,
   canCreatePlaylist,
   parsePlaylistListing
-} from '../src/lib/musicPlaylists'
+} from '../src/shared/music/musicPlaylists'
 
 const playlistId = '123e4567-e89b-42d3-a456-426614174101'
 const itemA = '123e4567-e89b-42d3-a456-426614174102'

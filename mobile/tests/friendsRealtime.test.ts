@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {
   createFriendsRealtimeManager,
   type FriendsSocket
-} from '../src/lib/friendsRealtime'
+} from '../src/shared/realtime/friendsRealtime'
 
 function mockSocket() {
   const handlers = new Map<string, (() => void)[]>()

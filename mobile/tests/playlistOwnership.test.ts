@@ -3,13 +3,13 @@ import assert from 'node:assert/strict'
 
 import {
   parsePlaylistListing
-} from '../src/lib/musicPlaylists'
+} from '../src/shared/music/musicPlaylists'
 
 import {
   canDeleteMusicPlaylist,
   canChangePlaylistPermissions,
   canEditPlaylistItems
-} from '../src/lib/musicPlaylistActions'
+} from '../src/shared/music/musicPlaylistActions'
 
 const playlistId =
   '11111111-1111-4111-8111-111111111111'

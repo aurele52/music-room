@@ -1,14 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
-import { createAutoSync } from '../src/lib/offline/autoSync'
-import { createOfflineLock } from '../src/lib/offline/offlineLock'
-import { queueSyncMigrations } from '../src/lib/offline/syncState'
+import { createAutoSync } from '../src/offline/autoSync'
+import { createOfflineLock } from '../src/offline/offlineLock'
+import { queueSyncMigrations } from '../src/offline/syncState'
 
 import {
   cacheGeneration,
   invalidateCacheGeneration
-} from '../src/lib/offline/syncChanges'
+} from '../src/offline/syncChanges'
 
 test('offline migration: upgrades old SQLite table', () => {
   const db = new DatabaseSync(':memory:')
