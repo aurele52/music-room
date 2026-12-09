@@ -1,3 +1,4 @@
+import { nativeOfflineEnabled } from '../../../shared/platform/capabilities'
 import { Redirect } from 'expo-router'
 import { useSession } from '../../../session/SessionProvider'
 import { Screen } from '../../../ui/Screen'
@@ -18,6 +19,8 @@ function SynchronisationContent(
 
 export default function Synchronisation() {
   const { session } = useSession()
+
+  if (!nativeOfflineEnabled) return <Redirect href="/home" />
 
   if (session.status === 'loading') {
     return (

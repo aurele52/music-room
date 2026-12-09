@@ -1,7 +1,7 @@
 import {
   startMusicSession
 } from '../../lib/musicSessions'
-import { Alert } from 'react-native'
+import { Alert } from '../../../../ui/platformAlert'
 import {
   canCreatePlaylist,
   createMusicPlaylist,

@@ -79,7 +79,8 @@ export class SessionManager {
 
   constructor(
     private readonly storage: TokenStorage,
-    private readonly api: SessionApi
+    private readonly api: SessionApi,
+    private readonly offlineEnabled = true
   ) {}
 
   get current(): SessionState {
@@ -172,7 +173,7 @@ export class SessionManager {
     this.publish({
       status: 'error',
       message: 'Connexion au serveur impossible',
-      offlineUserId: previous.user.id
+      ...(this.offlineEnabled ? { offlineUserId: previous.user.id } : {})
     })
   }
 
@@ -232,7 +233,7 @@ export class SessionManager {
 
         let offlineUserId: string | null = null
 
-        if (isOfflineFailure(error)) {
+        if (this.offlineEnabled && isOfflineFailure(error)) {
           const readIdentity = this.storage.getOfflineUserId
 
           if (readIdentity) {

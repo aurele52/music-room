@@ -1,3 +1,4 @@
+import { nativeOfflineEnabled } from '../../../../shared/platform/capabilities'
 import { AppState } from 'react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -20,7 +21,7 @@ import {
   isCurrentSession
 } from '../../../../session/SessionProvider'
 
-const playlistLoader = createPlaylistLoader(offlineDatabase)
+const playlistLoader = createPlaylistLoader(offlineDatabase, Date.now, nativeOfflineEnabled)
 
 export function usePlaylistData() {
   const { eventId: rawId } = useLocalSearchParams<{

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { ActivityIndicator } from 'react-native'
-import { router } from 'expo-router'
+import { ActivityIndicator, Platform } from 'react-native'
+import { useAndroidBack } from '../../../../ui/useAndroidBack'
 import { canCreatePlaylist } from '../../../../shared/music/musicPlaylists'
 import { Screen } from '../../../../ui/Screen'
 import { Action, Notice } from '../../../../ui/Controls'
@@ -45,18 +45,15 @@ export default function OnlinePlaylistEditor({
     }
   }
 
-  function goBack() {
-    if (selectedId || creating) {
-      setSelectedId(null)
-      setCreating(false)
-      return
-    }
-
-    router.replace({
-      pathname: '/event/[id]',
-      params: { id: eventId }
-    })
+  function closePlaylist() {
+    setSelectedId(null)
+    setCreating(false)
   }
+
+  useAndroidBack(
+    online && Boolean(selectedId || creating),
+    closePlaylist
+  )
 
   return (
     <Screen
@@ -65,13 +62,13 @@ export default function OnlinePlaylistEditor({
         : 'Playlists'}
       subtitle="Morceaux et ordre de lecture des playlists."
     >
-      <Action
-        label={selectedId || creating
-          ? 'Retour aux playlists'
-          : 'Retour à la soirée'}
-        secondary
-        onPress={goBack}
-      />
+      {Platform.OS !== 'android' && (selectedId || creating) ? (
+        <Action
+          label="Retour aux playlists"
+          secondary
+          onPress={closePlaylist}
+        />
+      ) : null}
 
       {loading ? (
         <ActivityIndicator color={theme.primary} />

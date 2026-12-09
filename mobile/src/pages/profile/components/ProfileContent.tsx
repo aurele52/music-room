@@ -1,3 +1,5 @@
+import { Platform } from 'react-native'
+import ServerSettings from '../../../session/components/ServerSettings'
 import KnownDevices from '../devices/KnownDevices'
 import SubscriptionSettings from '../subscription/SubscriptionSettings'
 import { Screen } from '../../../ui/Screen'
@@ -59,6 +61,7 @@ export default function ProfileContent({
         <KnownDevices key={`devices:${token}`} token={token} />
       ) : null}
 
+      {Platform.OS === 'web' ? <ServerSettings /> : null}
       <ProfileAccountActions state={state} />
 
     </Screen>

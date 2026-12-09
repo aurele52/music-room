@@ -1,7 +1,6 @@
 import { ActivityIndicator } from 'react-native'
-import { router } from 'expo-router'
 import { Screen } from '../../../../ui/Screen'
-import { Action, Notice } from '../../../../ui/Controls'
+import { Notice } from '../../../../ui/Controls'
 import { theme } from '../../../../ui/theme'
 import type { InvitationsState } from '../hooks/useInvitations'
 import InvitationCard from './InvitationCard'
@@ -20,11 +19,6 @@ export default function InvitationsContent({
       title="Mes invitations"
       subtitle="Accepte, refuse ou quitte une soirée."
     >
-      <Action
-        label="Retour aux événements"
-        secondary
-        onPress={() => router.replace('/events')}
-      />
 
       {loading ? <ActivityIndicator color={theme.primary} /> : null}
       {error ? <Notice error>{error}</Notice> : null}

@@ -4,7 +4,7 @@ import {
 } from '@music-room/shared'
 import { Platform } from 'react-native'
 import Constants from 'expo-constants'
-import * as SecureStore from 'expo-secure-store'
+import * as SecureStore from '../../../shared/storage/secureStorage'
 import { api } from '../../../shared/api/api'
 import {
   cleanDeviceText,

@@ -1,5 +1,4 @@
 import { ActivityIndicator } from 'react-native'
-import { router } from 'expo-router'
 import { Screen } from '../../../../ui/Screen'
 import { Action, Notice } from '../../../../ui/Controls'
 import { theme } from '../../../../ui/theme'
@@ -12,7 +11,6 @@ export default function MusicPolicyContent({
   state
 }: { state: MusicPolicyState }) {
   const {
-    id,
     event,
     form,
     loading,
@@ -28,14 +26,6 @@ export default function MusicPolicyContent({
       title="Règles musicales"
       subtitle="Permissions et restrictions de la soirée"
     >
-      <Action
-        label="Retour à l'événement"
-        secondary
-        onPress={() => router.push({
-          pathname: '/event/[id]',
-          params: { id }
-        })}
-      />
 
       {loading ? (
         <ActivityIndicator color={theme.primary} />

@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native'
+import { Platform, Text, View } from 'react-native'
+import { useAndroidBack } from '../../../ui/useAndroidBack'
 import { Action, Notice } from '../../../ui/Controls'
 import type { FriendsState } from '../hooks/useFriends'
 import { styles } from './friendsStyles'
@@ -11,6 +12,11 @@ export default function FriendProfile({
     selected,
     closeProfile
   } = state
+
+  useAndroidBack(
+    Boolean(selected || opening),
+    closeProfile
+  )
 
   return (
     <>
@@ -45,11 +51,13 @@ export default function FriendProfile({
             </>
           ) : null}
 
-          <Action
-            label="Fermer le profil"
-            secondary
-            onPress={closeProfile}
-          />
+          {Platform.OS !== 'android' ? (
+            <Action
+              label="Fermer le profil"
+              secondary
+              onPress={closeProfile}
+            />
+          ) : null}
         </View>
       ) : null}
 

@@ -57,6 +57,7 @@ export default function CachedEventCard({
           userId={userId}
           eventId={eventId}
           snapshot={snapshot}
+          onClose={() => toggleEvent(eventId)}
         />
       ) : null}
     </View>

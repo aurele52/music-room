@@ -1,4 +1,3 @@
-import { router } from 'expo-router'
 import { Screen } from '../../../../ui/Screen'
 import { Action, Notice } from '../../../../ui/Controls'
 import type {
@@ -25,13 +24,6 @@ export default function SynchronisationContent({
       title="Synchronisation"
       subtitle="Modifications locales et conflits"
     >
-      <Action
-        label="Retour"
-        secondary
-        onPress={() => router.replace(
-          token ? '/events' : '/'
-        )}
-      />
 
       {!token ? (
         <Notice>

@@ -1,3 +1,4 @@
+import GoogleAction from '../../../session/components/GoogleAction'
 import { router } from 'expo-router'
 import { Action, Notice } from '../../../ui/Controls'
 import type { LoginState } from '../hooks/useLogin'
@@ -9,16 +10,18 @@ export default function LoginAlternatives({
     busy,
     message,
     connectGoogle,
+    googleError,
     requestEmailLink
   } = state
 
   return (
     <>
-      <Action
+      <GoogleAction
         label="Se connecter avec Google"
-        secondary
         disabled={busy}
-        onPress={() => { void connectGoogle() }}
+        onNativePress={() => { void connectGoogle() }}
+        onCredential={credential => { void connectGoogle(credential) }}
+        onError={googleError}
       />
       <Action
         label="Créer un compte"

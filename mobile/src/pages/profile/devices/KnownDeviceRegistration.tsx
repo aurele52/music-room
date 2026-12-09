@@ -16,7 +16,7 @@ export default function KnownDeviceRegistration() {
     if (
       !token ||
       connection !== 'online' ||
-      (Platform.OS !== 'android' && Platform.OS !== 'ios')
+      (Platform.OS !== 'android' && Platform.OS !== 'ios' && Platform.OS !== 'web')
     ) return
 
     // Une erreur d'enregistrement ne bloque pas

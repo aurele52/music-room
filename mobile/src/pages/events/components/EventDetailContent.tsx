@@ -1,5 +1,4 @@
 import { ActivityIndicator } from 'react-native'
-import { router } from 'expo-router'
 import { Screen } from '../../../ui/Screen'
 import { Action, Notice } from '../../../ui/Controls'
 import { theme } from '../../../ui/theme'
@@ -26,11 +25,6 @@ export default function EventDetailContent({
       title={event?.title ?? 'Événement'}
       subtitle="Informations de la soirée"
     >
-      <Action
-        label="Retour aux événements"
-        secondary
-        onPress={() => router.replace('/events')}
-      />
 
       {loading ? (
         <ActivityIndicator color={theme.primary} />

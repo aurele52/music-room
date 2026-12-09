@@ -29,9 +29,9 @@ export function useLogin() {
     })
   }
 
-  async function connectGoogle() {
+  async function connectGoogle(webCredential?: string) {
     await operation.perform(async current => {
-      const credential = await getGoogleIdToken()
+      const credential = webCredential ?? await getGoogleIdToken()
 
       // Le compte ou l'ecran peut avoir change
       // pendant l'ouverture de Google Sign-In.
@@ -88,6 +88,7 @@ export function useLogin() {
     message: operation.message,
     submit,
     connectGoogle,
+    googleError: operation.setError,
     requestEmailLink
   }
 }

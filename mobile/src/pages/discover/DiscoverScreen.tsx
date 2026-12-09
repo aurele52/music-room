@@ -1,3 +1,4 @@
+import EventPagination from '../../shared/events/browse/EventPagination'
 import { ActivityIndicator } from 'react-native'
 import { Authenticated } from '../../session/Authenticated'
 import { useEvents } from '../../shared/events/browse/useEvents'
@@ -13,7 +14,12 @@ function DiscoverContent() {
     query,
     setQuery,
     activeQuery,
-    setActiveQuery,
+    search,
+    location,
+    setLocation,
+    page,
+    setPage,
+    hasMore,
     loading,
     error,
     load
@@ -27,7 +33,9 @@ function DiscoverContent() {
       <EventSearch
         query={query}
         setQuery={setQuery}
-        setActiveQuery={setActiveQuery}
+        search={search}
+        location={location}
+        setLocation={setLocation}
       />
 
       {loading ? (
@@ -51,6 +59,7 @@ function DiscoverContent() {
         loading={loading}
         emptyMessage="Aucun événement trouvé."
       />
+      <EventPagination page={page} hasMore={hasMore} loading={loading} setPage={setPage} />
     </Screen>
   )
 }

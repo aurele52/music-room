@@ -1,3 +1,4 @@
+import EventPagination from '../../../shared/events/browse/EventPagination'
 import { ActivityIndicator } from 'react-native'
 import { Screen } from '../../../ui/Screen'
 import { Action, Notice } from '../../../ui/Controls'
@@ -16,7 +17,12 @@ export default function EventsContent({
     query,
     setQuery,
     activeQuery,
-    setActiveQuery,
+    search,
+    location,
+    setLocation,
+    page,
+    setPage,
+    hasMore,
     loading,
     error,
     load,
@@ -35,7 +41,9 @@ export default function EventsContent({
       <EventSearch
         query={query}
         setQuery={setQuery}
-        setActiveQuery={setActiveQuery}
+        search={search}
+        location={location}
+        setLocation={setLocation}
       />
 
       {loading ? (
@@ -59,6 +67,7 @@ export default function EventsContent({
         loading={loading}
         emptyMessage="Aucun événement trouvé."
       />
+      <EventPagination page={page} hasMore={hasMore} loading={loading} setPage={setPage} />
 
       <EventList
         title="Mes événements organisés"

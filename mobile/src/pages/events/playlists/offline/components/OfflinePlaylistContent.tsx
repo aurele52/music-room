@@ -2,7 +2,7 @@ import {
   findPendingForPlaylist,
   projectPlaylist
 } from '../../../../../offline/localEdits'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { Action, Notice } from '../../../../../ui/Controls'
 import type { OfflinePlaylistState } from '../hooks/useOfflinePlaylists'
 import OfflinePlaylistCard from './OfflinePlaylistCard'
@@ -54,14 +54,16 @@ export default function OfflinePlaylistContent({
 
       {selected ? (
         <>
-          <Action
-            label="Retour aux playlists"
-            secondary
-            onPress={() => {
-              state.setAdding(null)
-              setSelectedId(null)
-            }}
-          />
+          {Platform.OS !== 'android' ? (
+            <Action
+              label="Retour aux playlists"
+              secondary
+              onPress={() => {
+                state.setAdding(null)
+                setSelectedId(null)
+              }}
+            />
+          ) : null}
 
           <OfflinePlaylistCard
             key={selected.id}

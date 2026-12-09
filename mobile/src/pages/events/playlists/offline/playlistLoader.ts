@@ -66,7 +66,8 @@ export function isAccessFailure(error: unknown): boolean {
 
 export function createPlaylistLoader(
   storage: CacheStorage,
-  clock: () => number = Date.now
+  clock: () => number = Date.now,
+  cacheEnabled = true
 ) {
   // Sérialiser les accès au cache pour éviter qu'une ancienne
   // écriture ne recrée des données après une invalidation.
@@ -74,6 +75,8 @@ export function createPlaylistLoader(
   function cacheOperation<T>(
     operation: () => Promise<T>
   ): Promise<T | undefined> {
+    if (!cacheEnabled) return Promise.resolve(undefined)
+
     const result = serializeCache(operation).catch(() => {
       // Un problème SQLite ne doit pas bloquer le mode en ligne.
       return undefined
@@ -115,7 +118,7 @@ export function createPlaylistLoader(
       throw new Error('Événement invalide.')
     }
 
-    const allowCache = options.allowCache
+    const allowCache = cacheEnabled && options.allowCache
 
     try {
       const listing = await fetchListing()
@@ -133,7 +136,7 @@ export function createPlaylistLoader(
       }
 
       // Le cache necessite les informations de l'evenement.
-      const snapshot = event
+      const snapshot = cacheEnabled && event
         ? createSnapshot(event, listing, clock())
         : null
 

@@ -1,4 +1,5 @@
-import * as SecureStore from 'expo-secure-store'
+import { Platform } from 'react-native'
+import * as SecureStore from '../storage/secureStorage'
 import { reloadAppAsync } from 'expo'
 import {
   apiOrigin,
@@ -84,7 +85,8 @@ export async function saveServerOrigin(input: string) {
   await SecureStore.setItemAsync(ORIGIN_KEY, origin)
 
   // Ne jamais changer le serveur pendant des operations actives.
-  await reloadAppAsync('Changement du serveur Music Room')
+  if (Platform.OS === 'web') window.location.reload()
+  else await reloadAppAsync('Changement du serveur Music Room')
 
   return true
 }

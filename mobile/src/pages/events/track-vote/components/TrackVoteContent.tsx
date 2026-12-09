@@ -1,5 +1,4 @@
 import { ActivityIndicator } from 'react-native'
-import { router } from 'expo-router'
 import { Screen } from '../../../../ui/Screen'
 import { Action, Notice } from '../../../../ui/Controls'
 import { theme } from '../../../../ui/theme'
@@ -12,7 +11,6 @@ export default function TrackVoteContent({
   state
 }: { state: TrackVoteState }) {
   const {
-    eventId,
     listing,
     loading,
     error,
@@ -25,14 +23,6 @@ export default function TrackVoteContent({
       title="Musique de la soirée"
       subtitle="Classement et votes des morceaux proposés."
     >
-      <Action
-        label="Retour à l'événement"
-        secondary
-        onPress={() => router.replace({
-          pathname: '/event/[id]',
-          params: { id: eventId }
-        })}
-      />
 
       {loading ? (
         <ActivityIndicator color={theme.primary} />

@@ -86,11 +86,11 @@ export function useProfileActions(data: ProfileData) {
     }
   }
 
-  function linkGoogle() {
+  function linkGoogle(webCredential?: string) {
     if (googleLinked) return
 
     return perform(async (token, current) => {
-      const credential = await getGoogleIdToken()
+      const credential = webCredential ?? await getGoogleIdToken()
 
       // Ne pas envoyer le jeton Google si le contexte
       // a change pendant la selection du compte.
@@ -107,6 +107,23 @@ export function useProfileActions(data: ProfileData) {
       googleGate.invalidate()
       setGoogleLinked(true)
     }, 'Compte Google associé.')
+  }
+
+  function unlinkGoogle(password: string) {
+    if (!googleLinked || !password) return
+
+    return perform(async (token, current) => {
+      await api('/auth/google/link', {
+        method: 'DELETE',
+        token,
+        body: { password }
+      })
+
+      if (!current()) return
+
+      googleGate.invalidate()
+      setGoogleLinked(false)
+    }, 'Compte Google dissocié.')
   }
 
   function saveName() {
@@ -196,6 +213,7 @@ export function useProfileActions(data: ProfileData) {
 
   return {
     linkGoogle,
+    unlinkGoogle,
     saveName,
     saveInformation,
     saveVisibility,

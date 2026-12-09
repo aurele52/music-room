@@ -1,4 +1,4 @@
-import { Alert } from 'react-native'
+import { Alert } from '../../../ui/platformAlert'
 import { router } from 'expo-router'
 import { api, errorMessage } from '../../../shared/api/api'
 import type { EventDetailData } from './useEventDetailData'

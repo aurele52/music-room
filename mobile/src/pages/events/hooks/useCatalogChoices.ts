@@ -1,3 +1,4 @@
+import { nativeOfflineEnabled } from '../../../shared/platform/capabilities'
 import { useEffect, useRef, useState } from 'react'
 import { createUseCatalogChoices } from '@music-room/shared'
 
@@ -35,7 +36,7 @@ export const useCatalogChoices =
         const userId = result.userId
         if (!userId || !current()) return
 
-        try {
+        if (nativeOfflineEnabled) try {
           const cached = await loadCatalogLibrary(userId)
           if (current()) publish(libraryChoices(cached))
         } catch {
@@ -51,7 +52,7 @@ export const useCatalogChoices =
 
           publish(libraryChoices(library))
 
-          await serializeCache(async () => {
+          if (nativeOfflineEnabled) await serializeCache(async () => {
             if (current()) await saveCatalogLibrary(library)
           })
         } catch {

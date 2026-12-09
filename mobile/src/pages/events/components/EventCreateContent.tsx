@@ -1,4 +1,3 @@
-import { router } from 'expo-router'
 import { Screen } from '../../../ui/Screen'
 import { Action, Notice } from '../../../ui/Controls'
 import type { EventCreateState } from '../hooks/useEventCreate'
@@ -20,12 +19,6 @@ export default function EventCreateContent({
       title="Créer une soirée"
       subtitle="Configure ton événement Music Room."
     >
-      <Action
-        label="Annuler"
-        secondary
-        onPress={() => router.replace('/events')}
-      />
-
       <EventForm
         draft={draft}
         busy={busy}

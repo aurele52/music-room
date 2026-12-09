@@ -1,10 +1,11 @@
+import { getGoogleIdToken } from '../../../session/googleSignIn'
 import { useState } from 'react'
 import { useSession } from '../../../session/SessionProvider'
 import { api } from '../../../shared/api/api'
 import { useAuthOperation } from './useAuthOperation'
 
 export function useRegister() {
-  const { session } = useSession()
+  const { session, loginGoogle } = useSession()
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -44,8 +45,17 @@ export function useRegister() {
     })
   }
 
+  async function connectGoogle(webCredential?: string) {
+    await operation.perform(async current => {
+      const credential = webCredential ?? await getGoogleIdToken()
+      if (current()) await loginGoogle(credential)
+    })
+  }
+
   return {
     session,
+    connectGoogle,
+    googleError: operation.setError,
     name,
     setName,
     email,

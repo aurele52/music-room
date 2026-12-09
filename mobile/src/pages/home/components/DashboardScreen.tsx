@@ -1,3 +1,4 @@
+import { nativeOfflineEnabled } from '../../../shared/platform/capabilities'
 import { router } from 'expo-router'
 import { StyleSheet, Text, View } from 'react-native'
 import { useSession } from '../../../session/SessionProvider'
@@ -52,11 +53,13 @@ function DashboardContent() {
           onPress={() => router.push('/invitations')}
         />
 
-        <Action
-          label="Synchronisation"
-          secondary
-          onPress={() => router.push('/synchronisation')}
-        />
+        {nativeOfflineEnabled ? (
+          <Action
+            label="Synchronisation"
+            secondary
+            onPress={() => router.push('/synchronisation')}
+          />
+        ) : null}
       </View>
     </Screen>
   )

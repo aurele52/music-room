@@ -15,6 +15,16 @@ export function useEvents() {
   const [mine, setMine] = useState<MusicEvent[]>([])
   const [query, setQuery] = useState('')
   const [activeQuery, setActiveQuery] = useState('')
+  const [location, setLocation] = useState('')
+  const [activeLocation, setActiveLocation] = useState('')
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(false)
+
+  function search() {
+    setPage(1)
+    setActiveQuery(query.trim())
+    setActiveLocation(location.trim())
+  }
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const requestGate = useRef(createLatestRequestGate())
@@ -37,8 +47,8 @@ export function useEvents() {
 
     try {
       const [publicResult, mineResult] = await Promise.all([
-        api<{ events: MusicEvent[] }>(
-          `/events/discover?q=${encodeURIComponent(search)}`,
+        api<{ events: MusicEvent[]; hasMore: boolean }>(
+          `/events/discover?${new URLSearchParams({ q: search, location: activeLocation, page: String(page) }).toString()}`,
           { token }
         ),
         api<{ events: MusicEvent[] }>(
@@ -49,6 +59,7 @@ export function useEvents() {
 
       if (isActive() && isLatest()) {
         setEvents(publicResult.events)
+        setHasMore(publicResult.hasMore)
         setMine(mineResult.events)
       }
     } catch (failure) {
@@ -56,7 +67,7 @@ export function useEvents() {
     } finally {
       if (isActive() && isLatest()) setLoading(false)
     }
-  }, [token])
+  }, [token, activeLocation, page])
 
   useFocusEffect(useCallback(() => {
     let active = true
@@ -99,7 +110,12 @@ export function useEvents() {
     query,
     setQuery,
     activeQuery,
-    setActiveQuery,
+    search,
+    location,
+    setLocation,
+    page,
+    setPage,
+    hasMore,
     loading,
     error,
     load,

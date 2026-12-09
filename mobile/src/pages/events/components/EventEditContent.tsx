@@ -1,5 +1,4 @@
 import { ActivityIndicator } from 'react-native'
-import { router } from 'expo-router'
 import { Screen } from '../../../ui/Screen'
 import { Action, Notice } from '../../../ui/Controls'
 import type { EventEditState } from '../hooks/useEventEdit'
@@ -18,11 +17,6 @@ export default function EventEditContent({
 
   return (
     <Screen title="Modifier l'événement">
-      <Action
-        label="Retour à la fiche"
-        secondary
-        onPress={() => router.back()}
-      />
 
       {!draft && !error ? <ActivityIndicator /> : null}
 

@@ -118,7 +118,7 @@ export function useEventEdit() {
       )
 
       if (current()) {
-        router.replace({
+        router.dismissTo({
           pathname: '/event/[id]',
           params: { id }
         })

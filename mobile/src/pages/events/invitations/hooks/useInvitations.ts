@@ -1,6 +1,7 @@
 import { createAsyncFence } from '../../../../shared/utils/asyncFence'
 import { useCallback, useRef, useState } from 'react'
-import { Alert, AppState } from 'react-native'
+import { AppState } from 'react-native'
+import { Alert } from '../../../../ui/platformAlert'
 import { useFocusEffect } from 'expo-router'
 import { subscribeForegroundRefresh } from '../../lib/foregroundRefresh'
 import { subscribeAccountRealtime } from '../../../../shared/realtime/friendsRealtime'

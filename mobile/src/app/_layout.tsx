@@ -1,3 +1,5 @@
+import { nativeOfflineEnabled } from '../shared/platform/capabilities'
+import GoogleProvider from '../session/components/GoogleProvider'
 import CatalogLibrarySync from '../shared/catalog/CatalogLibrarySync'
 import KnownDeviceRegistration from '../pages/profile/devices/KnownDeviceRegistration'
 import { Platform, View } from 'react-native'
@@ -12,19 +14,21 @@ import NearbyEvents from '../pages/discover/nearby-events/NearbyEvents'
 
 export default function RootLayout() {
   return (
-    <SessionProvider>
-      <StatusBar style="light" />
-      <View style={{ flex: 1, backgroundColor: theme.background }}>
-        <Stack screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: theme.background }
-        }} />
-        <MainNavigation />
-      </View>
-      <CatalogLibrarySync />
-      <NearbyEvents />
-      <KnownDeviceRegistration />
-    </SessionProvider>
+    <GoogleProvider>
+      <SessionProvider>
+        <StatusBar style="light" />
+        <View style={{ flex: 1, backgroundColor: theme.background }}>
+          <Stack screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: theme.background }
+          }} />
+          <MainNavigation />
+        </View>
+        {nativeOfflineEnabled ? <CatalogLibrarySync /> : null}
+        <NearbyEvents />
+        <KnownDeviceRegistration />
+      </SessionProvider>
+    </GoogleProvider>
   )
 }
 

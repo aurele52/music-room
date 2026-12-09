@@ -30,14 +30,6 @@ export default function LiveSessionContent({
       title="Session musicale"
       subtitle="Lecture et suivi en direct de la soirée"
     >
-      <Action
-        label="Retour à l'événement"
-        secondary
-        onPress={() => router.push({
-          pathname: '/event/[id]',
-          params: { id: eventId }
-        })}
-      />
 
       {loading ? (
         <ActivityIndicator color={theme.primary} />

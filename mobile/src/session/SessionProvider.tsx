@@ -1,3 +1,4 @@
+import { nativeOfflineEnabled } from '../shared/platform/capabilities'
 import { closeFriendsRealtimeForToken } from '../shared/realtime/friendsRealtime'
 import { clearUserCache } from '../offline/database'
 import {
@@ -22,7 +23,7 @@ import {
   useRef,
   type ReactNode
 } from 'react'
-import * as SecureStore from 'expo-secure-store'
+import * as SecureStore from '../shared/storage/secureStorage'
 import { closeRealtimeForToken } from '../shared/realtime/eventRealtime'
 import {
   api,
@@ -67,6 +68,7 @@ const SessionContext = createContext<SessionContextValue | null>(
 // locales non synchronisees.
 
 async function purgeSessionCache(userId: string) {
+  if (!nativeOfflineEnabled) return
   invalidateUserCacheGeneration(userId)
 
   try {
@@ -136,7 +138,8 @@ const manager = new SessionManager(
       method: 'POST',
       body: { credential }
     })
-  }
+  },
+  nativeOfflineEnabled
 )
 
 setCacheSessionGuard(userId => {
@@ -261,6 +264,7 @@ function ConfiguredSessionProvider({
     )
 
     function requestSync() {
+      if (!nativeOfflineEnabled) return
       void automaticSync.request().catch(() => {
         console.warn('Synchronisation locale indisponible.')
       })

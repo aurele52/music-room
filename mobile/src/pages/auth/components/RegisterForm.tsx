@@ -1,4 +1,3 @@
-import { router } from 'expo-router'
 import { Action, Field, Notice } from '../../../ui/Controls'
 import type { RegisterState } from '../hooks/useRegister'
 
@@ -50,12 +49,6 @@ export default function RegisterForm({
         label={busy ? 'Création…' : 'Créer mon compte'}
         disabled={busy || !!message}
         onPress={() => { void submit() }}
-      />
-      <Action
-        label="Retour à la connexion"
-        disabled={busy}
-        secondary
-        onPress={() => router.replace('/login')}
       />
 
     </>

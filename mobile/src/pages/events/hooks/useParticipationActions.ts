@@ -1,4 +1,4 @@
-import { Alert } from 'react-native'
+import { Alert } from '../../../ui/platformAlert'
 import { errorMessage } from '../../../shared/api/api'
 import { eventApi, type EventMember } from '../lib/eventParticipation'
 import type { ParticipationData } from './useParticipationData'
