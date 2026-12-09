@@ -18,8 +18,5 @@
     "concurrently": "^10.0.7",
     "turbo": "^2.11.13"
   },
-  "packageManager": "pnpm@11.22.0",
-  "dependencies": {
-    "pnpm": "^12.26.0"
-  }
+  "packageManager": "pnpm@11.22.0"
 }
