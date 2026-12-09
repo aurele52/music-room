@@ -17,10 +17,10 @@ cd "$DIRECTORY"
 
 # '/var/tmp/android_studio'
 export ANDROID_SDK_HOME="$DIRECTORY/android_sdk"
-export ANDROID_SDK_ROOT="/sgoinfre/goinfre/Perso/$(whoami)/android-studio"
+# export ANDROID_SDK_ROOT="/sgoinfre/goinfre/Perso/$(whoami)/android-studio"
 
 
-# export ANDROID_SDK_ROOT="$DIRECTORY/android-studio/"
+export ANDROID_SDK_ROOT="/sgoinfre/goinfre/Perso/$(whoami)/android-studio/"
 
 export ANDROID_HOME="$DIRECTORY/"
 export GRADLE_USER_HOME="$DIRECTORY/gradle"
