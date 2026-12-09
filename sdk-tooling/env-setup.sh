@@ -4,18 +4,24 @@
 # export ANDROID_HOME="$HOME/sgoinfre/android"
 # export GRADLE_USER_HOME="$HOME/sgoinfre/gradle"
 
-#!/bin/bash
+#!/bin/sh
 
-DIRECTORY="/sgoinfre/goinfre/Perso/$whoami/android_studio"
+export DIRECTORY="/sgoinfre/goinfre/Perso/$(whoami)/android_studio_homes"
+
+#lsof +D android-studio
 
 # DIRECTORY="/var/tmp/android_studio"
 
-mkdir -p "$DIRECTORY/android_sdk_home" "$DIRECTORY/home" "$DIRECTORY/gradle" "$DIRECTORY/android-avd"
+mkdir -p "$DIRECTORY/android_sdk" "$DIRECTORY/home" "$DIRECTORY/gradle" "$DIRECTORY/android-avd"
 cd "$DIRECTORY"
 
+# '/var/tmp/android_studio'
+export ANDROID_SDK_HOME="$DIRECTORY/android_sdk"
+export ANDROID_SDK_ROOT="/sgoinfre/goinfre/Perso/$(whoami)/android-studio"
 
-export ANDROID_SDK_HOME="$DIRECTORY/android_sdk_home"
-export ANDROID_SDK_ROOT="$DIRECTORY/android_studio/"
+
+# export ANDROID_SDK_ROOT="$DIRECTORY/android-studio/"
+
 export ANDROID_HOME="$DIRECTORY/"
 export GRADLE_USER_HOME="$DIRECTORY/gradle"
 export ANDROID_AVD_HOME="$DIRECTORY/android-avd"

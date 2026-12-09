@@ -12,7 +12,7 @@ install_pnpm:
 clean:
 	rm -rf "$(PNPM_TEMPORARY_HOME)"
 
-install:
+install: install_pnpm
 	$(MANAGER) install --frozen-lockfile
 	$(MANAGER) db:generate
 	$(PYTHON_CMD) scripts/generate-audio.py
@@ -60,3 +60,11 @@ mail-down:
 
 lint:
 	$(MANAGER) --filter music-room-mobile lint
+
+
+rule_new:
+	cd mobile && npx expo prebuild --platform android
+
+gradle_it: 
+	cd mobile/android &&  ./gradlew assembleDebug
+	# ouputs there mobile/android/app/build/outputs/apk/debug/app-debug.apk
