@@ -50,7 +50,7 @@ interface LoadOptions {
   fetchListing: () => Promise<PlaylistListing>
 }
 
-export function isNetworkFailure(error: unknown): boolean {
+function isNetworkFailure(error: unknown): boolean {
   return error instanceof ApiError &&
     error.status === 0 &&
     (

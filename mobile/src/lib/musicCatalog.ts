@@ -1,26 +1,8 @@
+import type { CatalogTrack } from '@music-room/shared'
+export type { CatalogTrack } from '@music-room/shared'
+
+import { LOCAL_CATALOG } from '@music-room/shared'
 import { api } from './api'
-
-export interface CatalogTrack {
-  id: string
-  title: string
-  artist: string
-  audioUrl: string
-  premium?: boolean
-  sourceUrl?: string
-  license?: string
-}
-
-export async function fetchMusicCatalog(
-  token: string
-): Promise<CatalogTrack[]> {
-  const result = await api<{ tracks: CatalogTrack[] }>(
-    '/catalog',
-    { token }
-  )
-
-  return result.tracks
-}
-
 
 export async function fetchCatalogChoices(token: string) {
   return api<{
@@ -43,20 +25,5 @@ export async function searchMusicCatalog(
 }
 
 // Catalogue connu, utilisable sans connexion.
-export const localCatalog: CatalogTrack[] = [
-  ['blue-horizon', 'Blue Horizon'],
-  ['midnight-groove', 'Midnight Groove'],
-  ['summer-night', 'Summer Night'],
-  ['morning-light', 'Morning Light'],
-  ['neon-city', 'Neon City'],
-  ['cosmic-journey', 'Cosmic Journey'],
-  ['deep-pulse', 'Deep Pulse'],
-  ['golden-sunset', 'Golden Sunset'],
-  ['electric-dreams', 'Electric Dreams']
-].map(([id, title]) => ({
-  id,
-  title,
-  artist: 'Music Room',
-  premium: false,
-  audioUrl: `/api/audio/${id}.wav`
-}))
+export const localCatalog: CatalogTrack[] =
+  LOCAL_CATALOG.map(track => ({ ...track }))

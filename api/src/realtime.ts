@@ -4,8 +4,7 @@ import { resolveAuthenticatedUser } from './services/authenticatedUser.js'
 
 let realtime: Server | null = null
 
-const uuidPattern =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { UUID_PATTERN as uuidPattern } from '@music-room/shared'
 
 function room(eventId: string): string {
   return `event:${eventId}:tracks`
@@ -88,142 +87,63 @@ export function setupRealtime(io: Server): void {
     const accountId: string = socket.data.userId
     void socket.join(userRoom(accountId))
 
-    socket.on(
-      'session:join',
-      async (
-        eventId: unknown,
-        reply?: (result: { ok: boolean }) => void
-      ) => {
-        const respond = (ok: boolean) => {
-          if (typeof reply === 'function') reply({ ok })
-        }
+    const musicRooms = [
+      ['session', sessionRoom],
+      ['tracks', room],
+      ['playlists', playlistRoom]
+    ] as const
 
-        if (
-          typeof eventId !== 'string' ||
-          !uuidPattern.test(eventId)
-        ) {
-          respond(false)
-          return
-        }
-
-        try {
-          const userId = await authenticatedUser(socket.data.token)
+    for (const [channel, getRoom] of musicRooms) {
+      socket.on(
+        `${channel}:join`,
+        async (
+          eventId: unknown,
+          reply?: (result: { ok: boolean }) => void
+        ) => {
+          const respond = (ok: boolean) => {
+            if (typeof reply === 'function') reply({ ok })
+          }
 
           if (
-            !userId ||
-            userId !== socket.data.userId ||
-            !(await canReadEvent(eventId, userId))
+            typeof eventId !== 'string' ||
+            !uuidPattern.test(eventId)
           ) {
             respond(false)
             return
           }
 
-          await socket.join(sessionRoom(eventId))
-          respond(true)
-        } catch {
-          respond(false)
-        }
-      }
-    )
+          try {
+            const userId = await authenticatedUser(
+              socket.data.token
+            )
 
-    socket.on('session:leave', (eventId: unknown) => {
-      if (
-        typeof eventId === 'string' &&
-        uuidPattern.test(eventId)
-      ) {
-        socket.leave(sessionRoom(eventId))
-      }
-    })
+            if (
+              !userId ||
+              userId !== socket.data.userId ||
+              !(await canReadEvent(eventId, userId))
+            ) {
+              await socket.leave(getRoom(eventId))
+              respond(false)
+              return
+            }
 
-    socket.on(
-      'tracks:join',
-      async (
-        eventId: unknown,
-        reply?: (result: { ok: boolean }) => void
-      ) => {
-        const respond = (ok: boolean) => {
-          if (typeof reply === 'function') reply({ ok })
-        }
-
-        if (
-          typeof eventId !== 'string' ||
-          !uuidPattern.test(eventId)
-        ) {
-          respond(false)
-          return
-        }
-
-        try {
-          const userId = await authenticatedUser(socket.data.token)
-
-          if (
-            !userId ||
-            userId !== socket.data.userId ||
-            !(await canReadEvent(eventId, userId))
-          ) {
-            socket.leave(room(eventId))
+            await socket.join(getRoom(eventId))
+            respond(true)
+          } catch {
             respond(false)
-            return
           }
-
-          await socket.join(room(eventId))
-          respond(true)
-        } catch {
-          respond(false)
         }
-      }
-    )
+      )
 
-    socket.on(
-      'playlists:join',
-      async (
-        eventId: unknown,
-        reply?: (result: { ok: boolean }) => void
-      ) => {
-        const respond = (ok: boolean) => {
-          if (typeof reply === 'function') reply({ ok })
-        }
-
+      socket.on(`${channel}:leave`, (eventId: unknown) => {
         if (
-          typeof eventId !== 'string' ||
-          !uuidPattern.test(eventId)
+          typeof eventId === 'string' &&
+          uuidPattern.test(eventId)
         ) {
-          respond(false)
-          return
+          void socket.leave(getRoom(eventId))
         }
-
-        try {
-          const userId = await authenticatedUser(socket.data.token)
-
-          if (
-            !userId ||
-            userId !== socket.data.userId ||
-            !(await canReadEvent(eventId, userId))
-          ) {
-            socket.leave(playlistRoom(eventId))
-            respond(false)
-            return
-          }
-
-          await socket.join(playlistRoom(eventId))
-          respond(true)
-        } catch {
-          respond(false)
-        }
-      }
-    )
-
-    socket.on('playlists:leave', (eventId: unknown) => {
-      if (typeof eventId === 'string' && uuidPattern.test(eventId)) {
-        socket.leave(playlistRoom(eventId))
-      }
-    })
-
-    socket.on('tracks:leave', (eventId: unknown) => {
-      if (typeof eventId === 'string' && uuidPattern.test(eventId)) {
-        socket.leave(room(eventId))
-      }
-    })
+      })
+    }
   })
 }
 
@@ -239,8 +159,6 @@ export function setupRealtime(io: Server): void {
  * Une connexion non autorisée reçoit un signal léger
  * puis quitte les trois salons.
  *
- * TODO : centraliser la logique des contrôles
- * d'accès aux salons musicaux.
  */
 export async function reconcileEventSocketAccess(
   eventId: string
@@ -273,31 +191,47 @@ export async function reconcileEventSocketAccess(
 
 // Une notification ne contient aucune donnée musicale privée.
 // Revalidation avant envoi : un ancien participant est retiré du salon.
-export async function notifyTracksChanged(
-  eventId: string
+async function notifyMusicChanged(
+  eventId: string,
+  roomName: string,
+  signal: string,
+  errorLabel: string
 ): Promise<void> {
   if (!realtime) return
 
   try {
-    const subscribers = await realtime.in(room(eventId)).fetchSockets()
+    const subscribers = await realtime
+      .in(roomName)
+      .fetchSockets()
 
     for (const socket of subscribers) {
-      const token: unknown = socket.data.token
-      const userId = await authenticatedUser(token)
+      const userId = await authenticatedUser(socket.data.token)
 
       if (
         !userId ||
+        userId !== socket.data.userId ||
         !(await canReadEvent(eventId, userId))
       ) {
-        await socket.leave(room(eventId))
+        await socket.leave(roomName)
         continue
       }
 
-      socket.emit('tracks:changed')
+      socket.emit(signal)
     }
   } catch (error) {
-    console.error('Realtime notification error:', error)
+    console.error(errorLabel, error)
   }
+}
+
+export async function notifyTracksChanged(
+  eventId: string
+): Promise<void> {
+  await notifyMusicChanged(
+    eventId,
+    room(eventId),
+    'tracks:changed',
+    'Realtime notification error:'
+  )
 }
 
 
@@ -305,31 +239,12 @@ export async function notifyTracksChanged(
 export async function notifyPlaylistsChanged(
   eventId: string
 ): Promise<void> {
-  if (!realtime) return
-
-  try {
-    const subscribers = await realtime
-      .in(playlistRoom(eventId))
-      .fetchSockets()
-
-    for (const socket of subscribers) {
-      const token: unknown = socket.data.token
-      const userId = await authenticatedUser(token)
-
-      if (
-        !userId ||
-        userId !== socket.data.userId ||
-        !(await canReadEvent(eventId, userId))
-      ) {
-        await socket.leave(playlistRoom(eventId))
-        continue
-      }
-
-      socket.emit('playlists:changed')
-    }
-  } catch (error) {
-    console.error('Playlist notification error:', error)
-  }
+  await notifyMusicChanged(
+    eventId,
+    playlistRoom(eventId),
+    'playlists:changed',
+    'Playlist notification error:'
+  )
 }
 
 
@@ -413,30 +328,12 @@ export async function refreshEventAccess(
 export async function notifySessionChanged(
   eventId: string
 ): Promise<void> {
-  if (!realtime) return
-
-  try {
-    const subscribers = await realtime
-      .in(sessionRoom(eventId))
-      .fetchSockets()
-
-    for (const socket of subscribers) {
-      const userId = await authenticatedUser(socket.data.token)
-
-      if (
-        !userId ||
-        userId !== socket.data.userId ||
-        !(await canReadEvent(eventId, userId))
-      ) {
-        await socket.leave(sessionRoom(eventId))
-        continue
-      }
-
-      socket.emit('session:changed')
-    }
-  } catch (error) {
-    console.error('Notification de session impossible:', error)
-  }
+  await notifyMusicChanged(
+    eventId,
+    sessionRoom(eventId),
+    'session:changed',
+    'Notification de session impossible:'
+  )
 }
 
 
@@ -447,11 +344,12 @@ export async function notifySessionChanged(
  * Aucun nom, email ou état de relation n'est envoyé :
  * les clients relisent GET /friends avec leurs droits.
  *
- * TODO : regrouper les notifications par domaine métier
- * dans un module commun lors de la mutualisation.
  */
-export async function notifyFriendsChanged(
-  userIds: readonly string[]
+async function notifyAccountChanged(
+  userIds: readonly string[],
+  signal: string,
+  errorLabel: string,
+  payload?: { eventId: string }
 ): Promise<void> {
   if (!realtime) return
 
@@ -478,12 +376,26 @@ export async function notifyFriendsChanged(
           continue
         }
 
-        socket.emit('friends:changed')
+        if (payload === undefined) {
+          socket.emit(signal)
+        } else {
+          socket.emit(signal, payload)
+        }
       }
     }
   } catch (error) {
-    console.error('Friend change notification error:', error)
+    console.error(errorLabel, error)
   }
+}
+
+export async function notifyFriendsChanged(
+  userIds: readonly string[]
+): Promise<void> {
+  await notifyAccountChanged(
+    userIds,
+    'friends:changed',
+    'Friend change notification error:'
+  )
 }
 
 
@@ -494,37 +406,11 @@ export async function notifyFriendsChanged(
 export async function notifyEventsChanged(
   userIds: readonly string[]
 ): Promise<void> {
-  if (!realtime) return
-
-  try {
-    const unique = [...new Set(userIds)].filter(
-      id => uuidPattern.test(id)
-    )
-
-    for (const userId of unique) {
-      const subscribers = await realtime
-        .in(userRoom(userId))
-        .fetchSockets()
-
-      for (const socket of subscribers) {
-        const authenticated = await authenticatedUser(
-          socket.data.token
-        )
-
-        if (
-          authenticated !== userId ||
-          socket.data.userId !== userId
-        ) {
-          await socket.leave(userRoom(userId))
-          continue
-        }
-
-        socket.emit('events:changed')
-      }
-    }
-  } catch (error) {
-    console.error('Event notification error:', error)
-  }
+  await notifyAccountChanged(
+    userIds,
+    'events:changed',
+    'Event notification error:'
+  )
 }
 
 /**
@@ -551,40 +437,10 @@ export async function notifyEventParticipantsChanged(
 
   await notifyEventsChanged(userIds)
 
-  if (!realtime) return
-
-  try {
-    const unique = [...new Set(userIds)].filter(
-      id => uuidPattern.test(id)
-    )
-
-    for (const userId of unique) {
-      const sockets = await realtime
-        .in(userRoom(userId))
-        .fetchSockets()
-
-      for (const socket of sockets) {
-        const authenticated = await authenticatedUser(
-          socket.data.token
-        )
-
-        if (
-          authenticated !== userId ||
-          socket.data.userId !== userId
-        ) {
-          await socket.leave(userRoom(userId))
-          continue
-        }
-
-        socket.emit('event:participants-changed', {
-          eventId
-        })
-      }
-    }
-  } catch (error) {
-    console.error(
-      'Event participants notification error:',
-      error
-    )
-  }
+  await notifyAccountChanged(
+    userIds,
+    'event:participants-changed',
+    'Event participants notification error:',
+    { eventId }
+  )
 }

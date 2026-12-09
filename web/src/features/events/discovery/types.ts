@@ -21,10 +21,7 @@ export type DiscoveryResponse = {
   hasMore: boolean
 }
 
-export type ApiError = Error & {
-  status?: number
-  code?: string
-}
+export type { ApiError } from '@music-room/shared'
 
 export type Props = {
   token: string

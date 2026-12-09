@@ -1,50 +1,9 @@
+import type { MusicSessionAction, MusicSessionItem, MusicSession, MusicSessionListing, MusicSessionControlPayload } from '@music-room/shared'
+export type { MusicSessionState, MusicSessionAction, MusicSessionItem, MusicSession, MusicSessionListing } from '@music-room/shared'
+
 import { api } from './api'
 
-export type MusicSessionState =
-  | 'PAUSED'
-  | 'PLAYING'
-  | 'STOPPED'
-
-export type MusicSessionAction =
-  | 'play'
-  | 'pause'
-  | 'next'
-  | 'ended'
-  | 'stop'
-
-export interface MusicSessionItem {
-  id: string
-  title: string
-  artist: string
-  position: number
-  audioUrl?: string | null
-}
-
-export interface MusicSession {
-  sourcePlaylistId?: string | null
-  id: string
-  eventId: string
-  state: MusicSessionState
-  currentIndex: number
-  revision: number
-  updatedAt: string
-  items: MusicSessionItem[]
-}
-
-export interface MusicSessionListing {
-  session: MusicSession | null
-  organizer: boolean
-  canControl: boolean
-  finished: boolean
-}
-
-export interface MusicSessionControlPayload {
-  action: MusicSessionAction
-  revision: number
-}
-
-const uuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { UUID_PATTERN as uuid } from '@music-room/shared'
 
 export function validSessionEventId(id: string): boolean {
   return uuid.test(id)

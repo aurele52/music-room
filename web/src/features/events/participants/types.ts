@@ -20,10 +20,7 @@ export type Participant = {
   createdAt: string
 }
 
-export type ApiError = Error & {
-  status?: number
-  code?: string
-}
+export type { ApiError } from '@music-room/shared'
 
 export type Props = {
   eventId: string

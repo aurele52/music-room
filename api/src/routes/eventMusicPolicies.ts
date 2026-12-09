@@ -11,8 +11,7 @@ import {
 export const eventMusicPoliciesRouter = Router()
 eventMusicPoliciesRouter.use(requireAuth)
 
-const uuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { UUID_PATTERN as uuid } from '@music-room/shared'
 
 const validPolicy = (value: unknown) =>
   value === 'PUBLIC' || value === 'INVITED_ONLY'

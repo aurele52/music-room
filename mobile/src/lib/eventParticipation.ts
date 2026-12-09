@@ -1,6 +1,6 @@
 import { api, type MusicEvent } from './api'
 
-export type ParticipationStatus =
+type ParticipationStatus =
   'PENDING' | 'ACCEPTED' | 'REJECTED'
 
 export interface Invitation {
@@ -17,8 +17,7 @@ export interface EventMember {
   user: { id: string; name: string }
 }
 
-const uuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { UUID_PATTERN as uuid } from '@music-room/shared'
 
 export function requireEventId(id: string): string {
   if (!uuid.test(id)) {

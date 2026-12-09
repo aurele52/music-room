@@ -1,5 +1,5 @@
 import { useCatalogChoices } from './useCatalogChoices'
-import { serverFetch } from '../../../services/serverConfiguration'
+import { createAuthenticatedRequest } from '../../../services/api'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { subscribeEventRealtime } from '../../../services/realtime/eventRealtime'
@@ -26,38 +26,9 @@ export function useTrackVote({
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  async function request<T>(
-    path: string,
-    method = 'GET',
-    body?: unknown,
-    signal?: AbortSignal
-  ): Promise<T> {
-    const response = await serverFetch(`/api${path}`, {
-      method,
-      signal,
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      },
-      ...(body === undefined
-        ? {}
-        : { body: JSON.stringify(body) })
-    })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      const failure = new Error(
-        data.error || 'Erreur du serveur'
-      ) as ApiError
-
-      failure.status = response.status
-      failure.code = data.code
-      throw failure
-    }
-
-    return data as T
-  }
+  const request = createAuthenticatedRequest(
+    token, true, 'Erreur du serveur'
+  )
 
   useEffect(() => {
     const controller = new AbortController()

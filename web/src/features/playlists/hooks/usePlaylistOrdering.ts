@@ -1,3 +1,4 @@
+import { moveItemAt } from '@music-room/shared'
 import { useState } from 'react'
 import type { DragEvent } from 'react'
 import type { Playlist } from '../types'
@@ -25,18 +26,13 @@ export function usePlaylistOrdering({
   ) {
     if (!canEditItems(playlist) || working || loading) return
 
-    const ids = playlist.items.map(item => item.id)
+    const ids = moveItemAt(
+      playlist.items.map(item => item.id),
+      sourceIndex,
+      targetIndex
+    )
 
-    if (
-      sourceIndex < 0 ||
-      targetIndex < 0 ||
-      sourceIndex >= ids.length ||
-      targetIndex >= ids.length ||
-      sourceIndex === targetIndex
-    ) return
-
-    const [itemId] = ids.splice(sourceIndex, 1)
-    ids.splice(targetIndex, 0, itemId)
+    if (!ids) return
 
     await perform(
       () => request(

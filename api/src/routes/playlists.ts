@@ -1,3 +1,8 @@
+import { musicTransaction as transact } from '../services/musicTransaction.js'
+import { hasAsciiControlCharacters } from '@music-room/shared'
+import { trackIdentity } from '@music-room/shared'
+import { isUuid as validId } from '@music-room/shared'
+import { MAX_PLAYLISTS, MAX_PLAYLIST_ITEMS as MAX_ITEMS } from '@music-room/shared'
 import {
   CatalogError, selectCatalogTrack, rememberCatalogTrack
 } from '../services/externalAudio.js'
@@ -20,11 +25,7 @@ import { lockEventMusic } from '../services/eventMusicLock.js'
 export const playlistsRouter = Router()
 playlistsRouter.use(requireAuth)
 
-const uuidPattern =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-const MAX_PLAYLISTS = 20
-const MAX_ITEMS = 100
 const POSITION_OFFSET = 1000000
 
 type Transaction = Prisma.TransactionClient
@@ -38,9 +39,6 @@ class PlaylistError extends Error {
   }
 }
 
-function validId(value: unknown): value is string {
-  return typeof value === 'string' && uuidPattern.test(value)
-}
 
 function cleanText(
   value: unknown,
@@ -53,10 +51,7 @@ function cleanText(
 
   if (result.length < min || result.length > max) return null
 
-  const invalid = [...result].some((character) => {
-    const code = character.charCodeAt(0)
-    return code < 32 || code === 127
-  })
+  const invalid = hasAsciiControlCharacters(result)
 
   return invalid ? null : result
 }
@@ -253,12 +248,6 @@ async function getPlaylist(
 }
 
 // Identité logique d'un morceau dans une playlist.
-function trackIdentity(title: string, artist: string): string {
-  const normalize = (value: string) =>
-    value.normalize('NFKC').trim().toLowerCase()
-
-  return JSON.stringify([normalize(title), normalize(artist)])
-}
 
 async function lockPlaylist(
   tx: Transaction,
@@ -292,14 +281,6 @@ async function rewritePositions(
   }
 }
 
-async function transact<T>(
-  operation: (tx: Transaction) => Promise<T>
-): Promise<T> {
-  return prisma.$transaction(operation, {
-    maxWait: 5000,
-    timeout: 10000
-  })
-}
 
 function handleError(
   res: import('express').Response,
@@ -600,9 +581,7 @@ playlistsRouter.post('/:playlistId/items', async (req, res) => {
         tx, playlist, offlineVisibility(access, playlist), guard
       )
 
-      const catalogTrack = selected
-
-      if (catalogTrack.premium) {
+      if (selected.premium) {
         const user = await tx.user.findUnique({
           where: { id: userId },
           select: { subscription: true }
@@ -646,13 +625,13 @@ playlistsRouter.post('/:playlistId/items', async (req, res) => {
         orderBy: { position: 'desc' }
       })
 
-      await rememberCatalogTrack(tx, catalogTrack)
+      await rememberCatalogTrack(tx, selected)
 
       const item = await tx.playlistItem.create({
         data: {
           playlistId,
           addedById: userId,
-          catalogTrackId: catalogTrack.id,
+          catalogTrackId: selected.id,
           title,
           artist,
           position: (last?.position ?? -1) + 1

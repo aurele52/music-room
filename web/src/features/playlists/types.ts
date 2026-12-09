@@ -1,26 +1,16 @@
-export type PlaylistItem = {
-  id: string
-  title: string
-  artist: string
-  position: number
-  addedById: string
-  addedBy: {
-    id: string
-    name: string
-  }
+import type {
+  PlaylistItem as SharedPlaylistItem,
+  MusicPlaylist
+} from '@music-room/shared'
+export type PlaylistItem = Omit<
+  SharedPlaylistItem, 'addedBy'
+> & {
+  addedBy: NonNullable<SharedPlaylistItem['addedBy']>
 }
 
-export type Playlist = {
-  ownerId?: string | null
-  canManage?: boolean
-  visibility?: 'PUBLIC' | 'PRIVATE'
-  editPolicy?: 'PUBLIC' | 'INVITED_ONLY'
-  canEdit?: boolean
-  id: string
-  title: string
-  description: string
-  revision: number
-  createdAt: string
+export type Playlist = Omit<
+  MusicPlaylist, 'items'
+> & {
   items: PlaylistItem[]
 }
 
@@ -31,10 +21,7 @@ export type PlaylistResponse = {
   finished: boolean
 }
 
-export type ApiError = Error & {
-  status?: number
-  code?: string
-}
+export type { ApiError } from '@music-room/shared'
 
 export type Props = {
   canPrepareSession?: boolean

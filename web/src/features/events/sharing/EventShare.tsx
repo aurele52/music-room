@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { UUID_PATTERN as UUID_PATTERN } from '@music-room/shared'
 
 export function validEventId(value: string): boolean {
   return UUID_PATTERN.test(value)

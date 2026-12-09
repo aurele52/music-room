@@ -1,8 +1,8 @@
-import { serverFetch } from '../../../services/serverConfiguration'
+import { createAuthenticatedRequest } from '../../../services/api'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { subscribeAccountRealtime } from '../../../services/realtime/friendsRealtime'
-import type { MusicEvent, EventDetail, DiscoveryResponse, ApiError, Props } from './types'
+import type { MusicEvent, EventDetail, DiscoveryResponse, Props } from './types'
 
 export function useEventDiscovery({
   token,
@@ -34,31 +34,9 @@ export function useEventDiscovery({
     )
   }, [token])
 
-  async function request<T>(
-    path: string,
-    signal?: AbortSignal
-  ): Promise<T> {
-    const response = await serverFetch(`/api${path}`, {
-      signal,
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      const failure = new Error(
-        data.error || 'Erreur du serveur'
-      ) as ApiError
-
-      failure.status = response.status
-      failure.code = data.code
-      throw failure
-    }
-
-    return data as T
-  }
+  const request = createAuthenticatedRequest(
+    token, false, 'Erreur du serveur'
+  )
 
   useEffect(() => {
     const controller = new AbortController()
@@ -81,7 +59,7 @@ export function useEventDiscovery({
 
     void request<DiscoveryResponse>(
       `/events/discover?${params.toString()}`,
-      controller.signal
+      'GET', undefined, controller.signal
     )
       .then((data) => {
         if (cancelled) return

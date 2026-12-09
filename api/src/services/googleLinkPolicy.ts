@@ -1,4 +1,4 @@
-export type GoogleLinkDecision =
+type GoogleLinkDecision =
   | 'ok'
   | 'already-linked'
   | 'email-mismatch'

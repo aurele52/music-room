@@ -1,4 +1,5 @@
-export type VoteRestrictions = {
+import { isCoordinate } from '@music-room/shared'
+type VoteRestrictions = {
   voteWindowStart: Date | null
   voteWindowEnd: Date | null
   voteLatitude: number | null
@@ -85,14 +86,8 @@ export function parseVoteRestrictions(
       result.voteRadiusMeters = null
     } else {
       if (
-        typeof lat !== 'number' ||
-        !Number.isFinite(lat) ||
-        lat < -90 ||
-        lat > 90 ||
-        typeof lon !== 'number' ||
-        !Number.isFinite(lon) ||
-        lon < -180 ||
-        lon > 180 ||
+        !isCoordinate(lat, -90, 90) ||
+        !isCoordinate(lon, -180, 180) ||
         typeof radius !== 'number' ||
         !Number.isInteger(radius) ||
         radius < 1 ||
@@ -156,14 +151,8 @@ export function isVoteLocationAllowed(
   const userLon = coordinates.longitude
 
   if (
-    typeof userLat !== 'number' ||
-    !Number.isFinite(userLat) ||
-    userLat < -90 ||
-    userLat > 90 ||
-    typeof userLon !== 'number' ||
-    !Number.isFinite(userLon) ||
-    userLon < -180 ||
-    userLon > 180
+    !isCoordinate(userLat, -90, 90) ||
+    !isCoordinate(userLon, -180, 180)
   ) {
     return false
   }

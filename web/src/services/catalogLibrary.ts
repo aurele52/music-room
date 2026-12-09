@@ -2,22 +2,11 @@ import {
   apiUrl, serverFetch
 } from './serverConfiguration'
 
-export interface LibraryTrack {
-  id: string
-  title: string
-  artist: string
-  premium: boolean
-  sourceUrl?: string
-  license?: string
-  eventIds: string[]
-  playlistIds: string[]
-}
+import type {
+  CatalogLibrary as Library
+} from '@music-room/shared'
 
-interface Library {
-  userId: string
-  subscription: 'FREE' | 'PREMIUM'
-  tracks: LibraryTrack[]
-}
+export type { LibraryTrack } from '@music-room/shared'
 
 function storageKey(userId: string) {
   const origin = new URL(

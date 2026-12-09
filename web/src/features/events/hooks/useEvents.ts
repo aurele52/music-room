@@ -1,8 +1,8 @@
-import { serverFetch } from '../../../services/serverConfiguration'
+import { createAuthenticatedRequest } from '../../../services/api'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { subscribeAccountRealtime } from '../../../services/realtime/friendsRealtime'
-import type { MusicEvent, EventForm, ApiError, Props } from '../types'
+import type { MusicEvent, EventForm, Props } from '../types'
 
 const emptyForm: EventForm = {
   title: '',
@@ -42,36 +42,9 @@ export function useEvents({ token, onAuthError }: Props) {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  async function request<T>(
-    path: string,
-    method = 'GET',
-    body?: unknown
-  ): Promise<T> {
-    const response = await serverFetch(`/api${path}`, {
-      method,
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      },
-      ...(body === undefined
-        ? {}
-        : { body: JSON.stringify(body) })
-    })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      const failure = new Error(
-        data.error || 'Erreur du serveur'
-      ) as ApiError
-
-      failure.status = response.status
-      failure.code = data.code
-      throw failure
-    }
-
-    return data as T
-  }
+  const request = createAuthenticatedRequest(
+    token, true, 'Erreur du serveur'
+  )
 
   useEffect(() => {
     let cancelled = false

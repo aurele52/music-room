@@ -1,3 +1,7 @@
+import { apiErrorDetails } from '@music-room/shared'
+
+export { errorMessage } from '@music-room/shared'
+
 export interface User {
   id: string
   email: string
@@ -251,23 +255,14 @@ export async function api<T>(
     }
 
     if (!response.ok) {
-      const error = (
-        payload && typeof payload === 'object'
-          ? payload as {
-              error?: unknown
-              code?: unknown
-            }
-          : {}
+      const details = apiErrorDetails(
+        payload, 'Requête refusée'
       )
 
       throw new ApiError(
         response.status,
-        typeof error.error === 'string'
-          ? error.error
-          : 'Requête refusée',
-        typeof error.code === 'string'
-          ? error.code
-          : undefined
+        details.message,
+        details.code
       )
     }
 
@@ -285,10 +280,4 @@ export async function api<T>(
     activeReads.delete(controller)
     clearTimeout(timeout)
   }
-}
-
-export function errorMessage(error: unknown): string {
-  return error instanceof Error
-    ? error.message
-    : 'Une erreur est survenue'
 }

@@ -1,14 +1,4 @@
-const freeTracks = [
-  ['blue-horizon', 'Blue Horizon'],
-  ['midnight-groove', 'Midnight Groove'],
-  ['summer-night', 'Summer Night'],
-  ['morning-light', 'Morning Light'],
-  ['neon-city', 'Neon City'],
-  ['cosmic-journey', 'Cosmic Journey'],
-  ['deep-pulse', 'Deep Pulse'],
-  ['golden-sunset', 'Golden Sunset'],
-  ['electric-dreams', 'Electric Dreams']
-]
+import { LOCAL_CATALOG } from '@music-room/shared'
 
 export const externalAudioFiles: Record<string, string> = {
   'wikimedia-emotional-piano': 'File:Emotional piano.wav',
@@ -31,9 +21,7 @@ function catalogTrack(
 }
 
 export const musicCatalog = [
-  ...freeTracks.map(([id, title]) =>
-    catalogTrack(id, title, false)
-  ),
+  ...LOCAL_CATALOG.map(track => ({ ...track })),
   catalogTrack(
     'wikimedia-emotional-piano',
     'Emotional Piano',

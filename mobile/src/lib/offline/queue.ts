@@ -1,10 +1,10 @@
+import { MAX_PLAYLIST_ITEMS } from '@music-room/shared'
 import {
   buildPlaylistItemDraft,
   type PlaylistItemDraft
 } from '../musicPlaylistActions'
 
-const uuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { UUID_PATTERN as uuid } from '@music-room/shared'
 
 export type OfflineAction =
   | {
@@ -51,7 +51,7 @@ export interface QueueRow {
 
 type SqlValue = string | number
 
-export interface QueueDatabase {
+interface QueueDatabase {
   run(
     sql: string,
     params: SqlValue[]
@@ -104,7 +104,7 @@ function record(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>
 }
 
-export function validateAction(
+function validateAction(
   value: unknown
 ): OfflineAction {
   const action = record(value)
@@ -141,7 +141,7 @@ export function validateAction(
   if (action.type === 'reorder') {
     if (
       !Array.isArray(action.itemIds) ||
-      action.itemIds.length > 100
+      action.itemIds.length > MAX_PLAYLIST_ITEMS
     ) {
       throw new Error('Ordre offline invalide.')
     }
@@ -180,7 +180,7 @@ export function validateQueueInput(
   }
 }
 
-export function decodeQueueRow(
+function decodeQueueRow(
   row: QueueRow
 ): QueueEntry {
   if (

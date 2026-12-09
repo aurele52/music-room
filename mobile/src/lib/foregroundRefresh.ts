@@ -1,6 +1,6 @@
 import type { AppStateStatus } from 'react-native'
 
-export interface ForegroundStateSource {
+interface ForegroundStateSource {
   // React Native peut retourner null ou undefined au démarrage.
   currentState: string | null | undefined
   addEventListener(

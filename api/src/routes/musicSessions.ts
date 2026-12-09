@@ -1,6 +1,7 @@
+import { musicTransaction as transact } from '../services/musicTransaction.js'
+import { isUuid as validId } from '@music-room/shared'
 import { Router } from 'express'
 import type { Prisma } from '@prisma/client'
-import { prisma } from '../db.js'
 import { lockEventMusic } from '../services/eventMusicLock.js'
 import { requireAuth } from '../middleware/requireAuth.js'
 import { notifySessionChanged } from '../realtime.js'
@@ -12,8 +13,6 @@ musicSessionsRouter.use(requireAuth)
 
 type Transaction = Prisma.TransactionClient
 
-const uuidPattern =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 type ControlAction =
   | 'play'
@@ -31,9 +30,6 @@ class SessionError extends Error {
   }
 }
 
-function validId(id: unknown): id is string {
-  return typeof id === 'string' && uuidPattern.test(id)
-}
 
 function handleError(
   res: import('express').Response,
@@ -48,14 +44,6 @@ function handleError(
   res.status(500).json({ error: 'Session musicale indisponible' })
 }
 
-async function transact<T>(
-  operation: (tx: Transaction) => Promise<T>
-): Promise<T> {
-  return prisma.$transaction(operation, {
-    maxWait: 5000,
-    timeout: 10000
-  })
-}
 
 async function access(
   tx: Transaction,
@@ -373,6 +361,14 @@ musicSessionsRouter.post('/events/:eventId/start', async (req, res) => {
         })
       }
 
+      const items = tracks.map((item, index) => ({
+        title: item.title,
+        artist: item.artist,
+        sourceTrackId: item.id,
+        catalogTrackId: item.catalogTrackId,
+        position: index
+      }))
+
       await tx.musicSession.upsert({
         where: { eventId },
         create: {
@@ -383,13 +379,7 @@ musicSessionsRouter.post('/events/:eventId/start', async (req, res) => {
           currentIndex: 0,
           revision: 1,
           items: {
-            create: tracks.map((item, index) => ({
-              title: item.title,
-              artist: item.artist,
-              sourceTrackId: item.id,
-              catalogTrackId: item.catalogTrackId,
-              position: index
-            }))
+            create: items
           }
         },
         update: {
@@ -399,13 +389,7 @@ musicSessionsRouter.post('/events/:eventId/start', async (req, res) => {
           currentIndex: 0,
           revision: { increment: 1 },
           items: {
-            create: tracks.map((item, index) => ({
-              title: item.title,
-              artist: item.artist,
-              sourceTrackId: item.id,
-              catalogTrackId: item.catalogTrackId,
-              position: index
-            }))
+            create: items
           }
         }
       })

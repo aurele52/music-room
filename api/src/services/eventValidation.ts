@@ -1,12 +1,11 @@
-import type { EventVisibility } from '@prisma/client'
+import { hasEventControlCharacters } from '@music-room/shared'
+import type { EventDraft } from '@music-room/shared'
 
-export type EventInput = {
-  title: string
-  description: string
-  location: string
+type EventInput = Omit<
+  EventDraft, 'startsAt' | 'endsAt'
+> & {
   startsAt: Date
   endsAt: Date
-  visibility: EventVisibility
 }
 
 function cleanText(
@@ -21,10 +20,7 @@ function cleanText(
 
   const clean = value.trim()
 
-  const invalidCharacter = [...clean].some((character) => {
-    const code = character.charCodeAt(0)
-    return code < 32 && code !== 10
-  })
+  const invalidCharacter = hasEventControlCharacters(clean)
 
   if (
     clean.length < min ||

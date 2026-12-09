@@ -1,27 +1,9 @@
+import type { MusicTrack, MusicTrackListing } from '@music-room/shared'
+export type { MusicTrack, MusicTrackListing } from '@music-room/shared'
+
 import { api } from './api'
 
-export interface MusicTrack {
-  id: string
-  title: string
-  artist: string
-  votes: number
-  myVote: boolean
-  proposer: {
-    id: string
-    name: string
-  } | null
-}
-
-export interface MusicTrackListing {
-  tracks: MusicTrack[]
-  canParticipate: boolean
-  canVote: boolean
-  requiresLocation: boolean
-  finished: boolean
-}
-
-const uuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { UUID_PATTERN as uuid } from '@music-room/shared'
 
 export function validMusicEventId(value: string): boolean {
   return uuid.test(value)

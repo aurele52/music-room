@@ -1,11 +1,6 @@
-export interface EventDraft {
-  title: string
-  description: string
-  location: string
-  startsAt: string
-  endsAt: string
-  visibility: 'PUBLIC' | 'PRIVATE'
-}
+import { hasEventControlCharacters } from '@music-room/shared'
+import type { EventDraft } from '@music-room/shared'
+export type { EventDraft } from '@music-room/shared'
 
 // Date saisie en heure locale : YYYY-MM-DD HH:mm.
 // Les composants sont vérifiés explicitement pour rejeter
@@ -74,16 +69,10 @@ export function buildEventPayload(
   // Aligner les caractères interdits sur
   // api/src/services/eventValidation.ts :
   // contrôles ASCII sauf retour à la ligne (LF).
-  const invalidControl = (value: string) =>
-    [...value].some(character => {
-      const code = character.charCodeAt(0)
-      return code < 32 && code !== 10
-    })
-
   if (
-    invalidControl(title) ||
-    invalidControl(description) ||
-    invalidControl(location)
+    hasEventControlCharacters(title) ||
+    hasEventControlCharacters(description) ||
+    hasEventControlCharacters(location)
   ) {
     throw new Error(
       'Le texte contient des caractères de contrôle interdits.'

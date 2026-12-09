@@ -1,3 +1,5 @@
+import { hasAsciiControlCharacters } from '@music-room/shared'
+import { moveAdjacent } from '@music-room/shared'
 import { api } from './api'
 import { canCreatePlaylist } from './musicPlaylists'
 import type {
@@ -6,8 +8,7 @@ import type {
   PlaylistListing
 } from './musicPlaylists'
 
-const uuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { UUID_PATTERN as uuid } from '@music-room/shared'
 
 export interface PlaylistItemDraft {
   title: string
@@ -30,10 +31,7 @@ function cleanText(
 ): string {
   const cleaned = value.trim()
 
-  const invalid = [...cleaned].some(character => {
-    const code = character.charCodeAt(0)
-    return code < 32 || code === 127
-  })
+  const invalid = hasAsciiControlCharacters(cleaned)
 
   if (
     cleaned.length < min ||
@@ -142,29 +140,16 @@ export function buildReorderPayload(
     throw new Error('Liste de morceaux invalide.')
   }
 
-  const index = itemIds.indexOf(itemId)
-  const target = index + direction
+  const reordered = moveAdjacent(
+    itemIds, itemId, direction
+  )
 
-  if (
-    index < 0 ||
-    target < 0 ||
-    target >= itemIds.length
-  ) {
+  if (!reordered) {
     throw new Error('Déplacement impossible.')
   }
-
-  const current = itemIds[index]
-  const adjacent = itemIds[target]
-
-  if (!current || !adjacent) {
-    throw new Error('Déplacement impossible.')
-  }
-
-  itemIds[index] = adjacent
-  itemIds[target] = current
 
   return {
-    itemIds,
+    itemIds: reordered,
     revision: playlist.revision
   }
 }

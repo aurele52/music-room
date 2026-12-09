@@ -1,3 +1,7 @@
+import {
+  createDeviceRegistrar,
+  INSTALLATION_KEY as KEY
+} from '@music-room/shared'
 import { Platform } from 'react-native'
 import Constants from 'expo-constants'
 import * as SecureStore from 'expo-secure-store'
@@ -11,16 +15,9 @@ import {
   isCurrentSessionToken
 } from '../session/SessionProvider'
 
-export interface KnownDevice {
-  installationId: string
-  platform: 'android' | 'ios' | 'web'
-  label: string
-  version: string
-  firstSeenAt: string
-  lastSeenAt: string
-}
+import type { KnownDevice } from '@music-room/shared'
+export type { KnownDevice } from '@music-room/shared'
 
-const KEY = 'musicroom.installation.v1'
 
 let installation: Promise<string> | null = null
 
@@ -47,60 +44,44 @@ export function getInstallationId(): Promise<string> {
   return installation
 }
 
-const pending = new Map<string, Promise<string>>()
+export const registerKnownDevice = createDeviceRegistrar(async (token: string) => {
+  const id = await getInstallationId()
 
-export function registerKnownDevice(
-  token: string
-): Promise<string> {
-  const previous = pending.get(token)
+  if (!isCurrentSessionToken(token)) {
+    throw new Error('Session modifiée')
+  }
 
-  if (previous) return previous
+  const platform = Platform.OS
 
-  const operation = (async () => {
-    const id = await getInstallationId()
+  if (platform !== 'android' && platform !== 'ios') {
+    throw new Error('Plateforme mobile non prise en charge')
+  }
 
-    if (!isCurrentSessionToken(token)) {
-      throw new Error('Session modifiée')
-    }
+  const native = Platform.constants as {
+    Model?: string
+    model?: string
+  }
 
-    const platform = Platform.OS
+  const label = cleanDeviceText(
+    native.Model ?? native.model,
+    platform === 'android' ? 'Android' : 'iPhone / iPad',
+    100
+  )
 
-    if (platform !== 'android' && platform !== 'ios') {
-      throw new Error('Plateforme mobile non prise en charge')
-    }
+  const version = cleanDeviceText(
+    Constants.expoConfig?.version,
+    '1.0.0',
+    40
+  )
 
-    const native = Platform.constants as {
-      Model?: string
-      model?: string
-    }
-
-    const label = cleanDeviceText(
-      native.Model ?? native.model,
-      platform === 'android' ? 'Android' : 'iPhone / iPad',
-      100
-    )
-
-    const version = cleanDeviceText(
-      Constants.expoConfig?.version,
-      '1.0.0',
-      40
-    )
-
-    await api(`/profile/me/devices/${id}`, {
-      method: 'PUT',
-      token,
-      body: { platform, label, version }
-    })
-
-    return id
-  })().finally(() => {
-    pending.delete(token)
+  await api(`/profile/me/devices/${id}`, {
+    method: 'PUT',
+    token,
+    body: { platform, label, version }
   })
 
-  pending.set(token, operation)
-
-  return operation
-}
+  return id
+})
 
 export async function listKnownDevices(
   token: string

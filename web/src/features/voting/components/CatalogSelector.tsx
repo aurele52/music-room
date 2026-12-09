@@ -1,16 +1,9 @@
+import type { CatalogSelectorProps } from '@music-room/shared'
 import { useState } from 'react'
 import type { CatalogTrack } from '../types'
 
-type Props = {
+type Props = CatalogSelectorProps<CatalogTrack> & {
   id: string
-  tracks: CatalogTrack[]
-  selectedId: string
-  onSelect: (id: string) => void
-  disabled: boolean
-  premium?: boolean
-  searching?: boolean
-  error?: string
-  search?: (query: string) => Promise<void>
 }
 
 export default function CatalogSelector({

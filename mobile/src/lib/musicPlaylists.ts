@@ -1,60 +1,10 @@
+import type { PlaylistItem, PlaylistPermissions, MusicPlaylist, PlaylistEventMetadata, PlaylistListing, PlaylistDraft } from '@music-room/shared'
+export type { PlaylistItem, PlaylistPermissions, MusicPlaylist, PlaylistListing } from '@music-room/shared'
+
 import { api } from './api'
 import { validMusicEventId } from './musicTracks'
 
-export interface PlaylistItem {
-  id: string
-  catalogTrackId?: string | null
-  title: string
-  artist: string
-  position: number
-  addedById: string
-  addedBy: {
-    id: string
-    name: string
-  } | null
-}
-
-export interface PlaylistPermissions {
-  visibility: 'PUBLIC' | 'PRIVATE'
-  editPolicy: 'PUBLIC' | 'INVITED_ONLY'
-}
-
-export interface MusicPlaylist {
-  ownerId?: string | null
-  canManage?: boolean
-  visibility?: PlaylistPermissions['visibility']
-  editPolicy?: PlaylistPermissions['editPolicy']
-  canEdit?: boolean
-  id: string
-  title: string
-  description: string
-  revision: number
-  createdAt: string
-  items: PlaylistItem[]
-}
-
-export interface PlaylistEventMetadata {
-  id: string
-  title: string
-  visibility: 'PUBLIC' | 'PRIVATE'
-  endsAt: string
-}
-
-export interface PlaylistListing {
-  event?: PlaylistEventMetadata
-  playlists: MusicPlaylist[]
-  canEdit: boolean
-  organizer: boolean
-  finished: boolean
-}
-
-export interface PlaylistDraft {
-  title: string
-  description: string
-}
-
-const uuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { UUID_PATTERN as uuid } from '@music-room/shared'
 
 function record(
   value: unknown

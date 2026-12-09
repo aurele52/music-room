@@ -1,4 +1,4 @@
-export interface SessionRecord {
+interface SessionRecord {
   token: string
   userId: string | null
 }

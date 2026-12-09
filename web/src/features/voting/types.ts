@@ -1,22 +1,17 @@
-export type Track = {
-  id: string
-  title: string
-  artist: string
+import type {
+  CatalogTrack as SharedCatalogTrack,
+  MusicTrack
+} from '@music-room/shared'
+export type Track = Omit<MusicTrack, 'proposer'> & {
   createdAt: string
   proposerId: string
-  proposer: {
-    id: string
-    name: string
-  }
-  votes: number
-  myVote: boolean
+  proposer: NonNullable<MusicTrack['proposer']>
 }
 
-export type CatalogTrack = {
-  id: string
-  title: string
-  artist: string
-  premium?: boolean
+export type CatalogTrack = Omit<
+  SharedCatalogTrack, 'audioUrl'
+> & {
+  audioUrl?: string
 }
 
 export type Ranking = {
@@ -27,10 +22,7 @@ export type Ranking = {
   finished: boolean
 }
 
-export type ApiError = Error & {
-  status?: number
-  code?: string
-}
+export type { ApiError } from '@music-room/shared'
 
 export type Props = {
   eventId: string

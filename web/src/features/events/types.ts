@@ -10,19 +10,9 @@ export type MusicEvent = {
   createdAt: string
 }
 
-export type EventForm = {
-  title: string
-  description: string
-  location: string
-  startsAt: string
-  endsAt: string
-  visibility: 'PUBLIC' | 'PRIVATE'
-}
+export type { EventDraft as EventForm } from '@music-room/shared'
 
-export type ApiError = Error & {
-  status?: number
-  code?: string
-}
+export type { ApiError } from '@music-room/shared'
 
 export type Props = {
   token: string

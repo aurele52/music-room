@@ -1,3 +1,4 @@
+import { MAX_PLAYLIST_ITEMS } from '@music-room/shared'
 import CatalogSelector from '../../voting/components/CatalogSelector'
 import type { PlaylistsState } from '../hooks/usePlaylists'
 
@@ -48,7 +49,7 @@ export default function AddTrackForm({
                 value={playlist.id}
                 disabled={
                   !canEditItems(playlist) ||
-                  playlist.items.length >= 100
+                  playlist.items.length >= MAX_PLAYLIST_ITEMS
                 }
               >
                 {playlist.title}
@@ -80,7 +81,7 @@ export default function AddTrackForm({
               !selectedTrackId ||
               !selectedPlaylist ||
               !canEditItems(selectedPlaylist) ||
-              selectedPlaylist.items.length >= 100
+              selectedPlaylist.items.length >= MAX_PLAYLIST_ITEMS
             }
           >
             Ajouter le morceau

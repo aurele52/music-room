@@ -1,3 +1,7 @@
+import {
+  isExternalCatalogId,
+  externalCatalogChoice
+} from '@music-room/shared'
 import type { Prisma } from '@prisma/client'
 import type { Response } from 'express'
 import { Readable } from 'node:stream'
@@ -258,15 +262,7 @@ export async function searchExternalTracks(value: string) {
     recent.delete(first.value)
   }
 
-  return tracks.map(track => ({
-    id: track.id,
-    title: track.title,
-    artist: track.artist,
-    premium: true,
-    sourceUrl: track.sourceUrl,
-    license: track.license,
-    audioUrl: `/api/audio/${track.id}.wav`
-  }))
+  return tracks.map(externalCatalogChoice)
 }
 
 export async function lookupCatalogId(
@@ -277,8 +273,7 @@ export async function lookupCatalogId(
   if (local) return local
 
   if (
-    typeof id !== 'string' ||
-    !/^wikimedia-[0-9]{1,15}$/.test(id)
+    !isExternalCatalogId(id)
   ) return null
 
   const stored = await db.externalCatalogTrack.findUnique({
@@ -297,8 +292,7 @@ export async function selectCatalogTrack(
   if (local) return local.premium ? null : local
 
   if (
-    typeof id !== 'string' ||
-    !/^wikimedia-[0-9]{1,15}$/.test(id)
+    !isExternalCatalogId(id)
   ) return null
 
   const user = await prisma.user.findUnique({

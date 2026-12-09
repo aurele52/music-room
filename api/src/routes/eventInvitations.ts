@@ -1,3 +1,5 @@
+import { friendshipPair as pair } from '../services/friendshipPair.js'
+import { isUuid as validId } from '@music-room/shared'
 import { Router } from 'express'
 import { Prisma } from '@prisma/client'
 import { prisma } from '../db.js'
@@ -11,16 +13,7 @@ export const eventInvitationsRouter = Router()
 
 eventInvitationsRouter.use(requireAuth)
 
-function validId(value: unknown): value is string {
-  return typeof value === 'string' &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
-}
 
-function pair(a: string, b: string) {
-  return a < b
-    ? { userLowId: a, userHighId: b }
-    : { userLowId: b, userHighId: a }
-}
 
 // Invitations reçues, avec les informations nécessaires
 // pour choisir d'accepter ou de refuser.
@@ -139,7 +132,7 @@ eventInvitationsRouter.delete('/invitations/:id', async (req, res) => {
       return
     }
 
-    if (previous && result.count === 1) {
+    if (previous) {
       await refreshEventAccess(previous.eventId, userId)
     }
 
@@ -308,7 +301,7 @@ eventInvitationsRouter.delete(
         return
       }
 
-      if (previous && result.count === 1) {
+      if (previous) {
         await refreshEventAccess(eventId, previous.userId)
       }
 

@@ -4,7 +4,7 @@ export type FriendUser = {
   visibility: 'PUBLIC' | 'FRIENDS' | 'PRIVATE'
 }
 
-export type FriendItem = {
+type FriendItem = {
   id: string
   user: FriendUser
   createdAt: string
@@ -16,10 +16,7 @@ export type FriendLists = {
   outgoing: FriendItem[]
 }
 
-export type ApiError = Error & {
-  status?: number
-  code?: string
-}
+export type { ApiError } from '@music-room/shared'
 
 export type Props = {
   token: string

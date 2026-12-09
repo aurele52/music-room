@@ -6,8 +6,7 @@ export const knownDevicesRouter = Router()
 
 const MAX_DEVICES = 50
 
-const installationPattern =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { UUID_PATTERN as installationPattern } from '@music-room/shared'
 
 const selection = {
   installationId: true,

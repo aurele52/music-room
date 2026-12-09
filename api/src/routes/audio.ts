@@ -17,8 +17,7 @@ const audioRoot = fileURLToPath(
   new URL('../../audio/', import.meta.url)
 )
 
-const uuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { UUID_PATTERN as uuid } from '@music-room/shared'
 
 audioRouter.get('/:filename', async (req, res) => {
   try {

@@ -1,7 +1,7 @@
-import { serverFetch } from '../../../services/serverConfiguration'
+import { createAuthenticatedRequest } from '../../../services/api'
 import { useEffect, useState } from 'react'
 import { subscribeFriendsRealtime } from '../../../services/realtime/friendsRealtime'
-import type { FriendLists, ApiError, Props } from '../types'
+import type { FriendLists, Props } from '../types'
 
 const emptyLists: FriendLists = {
   friends: [],
@@ -21,31 +21,9 @@ export function useFriends({
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  async function apiRequest<T>(
-    path: string,
-    method = 'GET'
-  ): Promise<T> {
-    const response = await serverFetch(`/api${path}`, {
-      method,
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      const failure = new Error(
-        data.error || 'Erreur du serveur'
-      ) as ApiError
-
-      failure.status = response.status
-      failure.code = data.code
-      throw failure
-    }
-
-    return data as T
-  }
+  const apiRequest = createAuthenticatedRequest(
+    token, false, 'Erreur du serveur'
+  )
 
   useEffect(() => {
     let cancelled = false

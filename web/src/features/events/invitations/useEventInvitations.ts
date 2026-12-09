@@ -1,7 +1,7 @@
-import { serverFetch } from '../../../services/serverConfiguration'
+import { createAuthenticatedRequest } from '../../../services/api'
 import { useEffect, useState } from 'react'
 import { subscribeAccountRealtime } from '../../../services/realtime/friendsRealtime'
-import type { Invitation, ApiError, Props } from './types'
+import type { Invitation, Props } from './types'
 
 export function useEventInvitations({
   token,
@@ -15,31 +15,9 @@ export function useEventInvitations({
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  async function request<T>(
-    path: string,
-    method = 'GET'
-  ): Promise<T> {
-    const response = await serverFetch(`/api${path}`, {
-      method,
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      const failure = new Error(
-        data.error || 'Erreur du serveur'
-      ) as ApiError
-
-      failure.status = response.status
-      failure.code = data.code
-      throw failure
-    }
-
-    return data as T
-  }
+  const request = createAuthenticatedRequest(
+    token, false, 'Erreur du serveur'
+  )
 
   useEffect(() => {
     let cancelled = false

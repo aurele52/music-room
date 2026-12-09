@@ -1,3 +1,8 @@
+import {
+  trackIdentity as sharedTrackIdentity,
+  moveAdjacent
+} from '@music-room/shared'
+import { MAX_PLAYLIST_ITEMS } from '@music-room/shared'
 import type { MusicPlaylist } from '../musicPlaylists'
 import {
   validSnapshotDates,
@@ -10,14 +15,14 @@ import {
   type QueueEntry
 } from './queue'
 
-export interface LocalTrack {
+interface LocalTrack {
   id: string
   title: string
   artist: string
   pending: boolean
 }
 
-export interface LocalPlaylist {
+interface LocalPlaylist {
   items: LocalTrack[]
   status: 'clean' | 'pending' | 'conflict'
 }
@@ -33,17 +38,7 @@ interface PrepareOptions {
 }
 
 export function trackIdentity(title: string, artist: string) {
-  const normalize = (value: string) =>
-    value.trim()
-      .replace(/\s+/gu, ' ')
-      .normalize('NFKC')
-      .trim()
-      .toLowerCase()
-
-  return JSON.stringify([
-    normalize(title),
-    normalize(artist)
-  ])
+  return sharedTrackIdentity(title, artist, true)
 }
 
 function checkAction(
@@ -54,7 +49,7 @@ function checkAction(
 
   switch (action.type) {
     case 'add': {
-      if (playlist.items.length >= 100) {
+      if (playlist.items.length >= MAX_PLAYLIST_ITEMS) {
         throw new Error('Playlist complète.')
       }
 
@@ -249,24 +244,15 @@ export function moveOfflineTrack(
   itemId: string,
   direction: -1 | 1
 ): OfflineAction | null {
-  const ids = playlist.items.map(item => item.id)
-  const index = ids.indexOf(itemId)
-  const target = index + direction
+  const itemIds = moveAdjacent(
+    playlist.items.map(item => item.id),
+    itemId,
+    direction
+  )
 
-  if (
-    index < 0 ||
-    target < 0 ||
-    target >= ids.length
-  ) return null
-
-  const item = ids[index]
-  ids[index] = ids[target]
-  ids[target] = item
-
-  return {
-    type: 'reorder',
-    itemIds: ids
-  }
+  return itemIds
+    ? { type: 'reorder', itemIds }
+    : null
 }
 
 export function prepareCurrentOfflineEdit(

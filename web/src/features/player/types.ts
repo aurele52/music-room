@@ -1,17 +1,7 @@
-export type Session = {
-  sourcePlaylistId?: string | null
-  id: string
-  state: 'PAUSED' | 'PLAYING' | 'STOPPED'
-  currentIndex: number
-  revision: number
-  items: {
-    id: string
-    title: string
-    artist: string
-    position: number
-    audioUrl?: string | null
-  }[]
-}
+import type { MusicSession } from '@music-room/shared'
+export type Session = Omit<
+  MusicSession, 'eventId' | 'updatedAt'
+>
 
 export type SessionResponse = {
   session: Session | null

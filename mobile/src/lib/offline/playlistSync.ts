@@ -1,13 +1,13 @@
 import { ApiError } from '../api'
 import type { QueueEntry } from './queue'
 
-export interface SyncConflict {
+interface SyncConflict {
   entry: QueueEntry
   status: number
   message: string
 }
 
-export type SyncStopReason =
+type SyncStopReason =
   | 'busy'
   | 'scope-changed'
   | 'network'

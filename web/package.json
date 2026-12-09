@@ -10,6 +10,7 @@
     "test:unit": "vitest run"
   },
   "dependencies": {
+    "@music-room/shared": "workspace:*",
     "@react-oauth/google": "^0.13.5",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",

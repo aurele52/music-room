@@ -26,20 +26,24 @@ export function buildSyncRequest(
   const action = input.action
 
   switch (action.type) {
-    case 'add':
+    case 'add': {
+      const catalogTrackId = action.draft.catalogTrackId ??
+        localCatalog.find(track =>
+          track.title === action.draft.title &&
+          track.artist === action.draft.artist
+        )?.id
+
       return {
         path: `${path}/items`,
         method: 'POST',
         body: {
           ...action.draft,
-          catalogTrackId: action.draft.catalogTrackId ??
-            localCatalog.find(track =>
-              track.title === action.draft.title &&
-              track.artist === action.draft.artist
-            )?.id,
+          ...(catalogTrackId ? { catalogTrackId } : {}),
           offline
         }
       }
+
+    }
 
     case 'remove':
       return {

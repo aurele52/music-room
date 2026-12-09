@@ -1,4 +1,4 @@
-import { serverFetch } from '../../../services/serverConfiguration'
+import { createAuthenticatedRequest } from '../../../services/api'
 import { useEffect, useState } from 'react'
 import { subscribeEventRealtime } from '../../../services/realtime/eventRealtime'
 import type { PlaylistResponse, ApiError, Props } from '../types'
@@ -22,44 +22,9 @@ export function usePlaylistData({
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  async function request<T>(
-    path: string,
-    method = 'GET',
-    body?: unknown,
-    signal?: AbortSignal
-  ): Promise<T> {
-    const response = await serverFetch(`/api${path}`, {
-      method,
-      signal,
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      },
-      ...(body === undefined
-        ? {}
-        : { body: JSON.stringify(body) })
-    })
-
-    const result: unknown = await response.json()
-
-    if (!response.ok) {
-      const details = result as {
-        error?: string
-        code?: string
-      }
-
-      const failure = new Error(
-        details.error || 'Opération impossible'
-      ) as ApiError
-
-      failure.status = response.status
-      failure.code = details.code
-
-      throw failure
-    }
-
-    return result as T
-  }
+  const request = createAuthenticatedRequest(
+    token, true, 'Opération impossible'
+  )
 
   useEffect(() => {
     const controller = new AbortController()

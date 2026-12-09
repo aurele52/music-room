@@ -1,26 +1,8 @@
-export type Policy = 'PUBLIC' | 'INVITED_ONLY'
+export type { MusicAccessPolicy as Policy } from '@music-room/shared'
 
-export type Policies = {
-  votePolicy: Policy
-  editPolicy: Policy
-  voteWindowStart: string | null
-  voteWindowEnd: string | null
-  voteLatitude: number | null
-  voteLongitude: number | null
-  voteRadiusMeters: number | null
-}
+export type { MusicPolicies as Policies } from '@music-room/shared'
 
-export type FormState = {
-  votePolicy: Policy
-  editPolicy: Policy
-  timeEnabled: boolean
-  timeStart: string
-  timeEnd: string
-  geoEnabled: boolean
-  latitude: string
-  longitude: string
-  radius: string
-}
+export type { MusicPolicyForm as FormState } from '@music-room/shared'
 
 export type Props = {
   eventId: string

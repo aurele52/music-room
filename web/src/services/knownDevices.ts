@@ -1,18 +1,16 @@
+import {
+  createDeviceRegistrar,
+  INSTALLATION_KEY as KEY
+} from '@music-room/shared'
+import {
+  INSTALLATION_PATTERN as uuid,
+  formatInstallationId
+} from '@music-room/shared'
 import { apiRequest } from './api'
 
-export interface KnownDevice {
-  installationId: string
-  platform: 'android' | 'ios' | 'web'
-  label: string
-  version: string
-  firstSeenAt: string
-  lastSeenAt: string
-}
+import type { KnownDevice } from '@music-room/shared'
+export type { KnownDevice } from '@music-room/shared'
 
-const KEY = 'musicroom.installation.v1'
-
-const uuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 export function getInstallationId(): string {
   const stored = localStorage.getItem(KEY)
@@ -24,20 +22,7 @@ export function getInstallationId(): string {
   // getRandomValues fonctionne aussi en HTTP local.
   const bytes = crypto.getRandomValues(new Uint8Array(16))
 
-  bytes[6] = (bytes[6] & 15) | 64
-  bytes[8] = (bytes[8] & 63) | 128
-
-  const hex = Array.from(bytes)
-    .map(value => value.toString(16).padStart(2, '0'))
-    .join('')
-
-  const id = [
-    hex.slice(0, 8),
-    hex.slice(8, 12),
-    hex.slice(12, 16),
-    hex.slice(16, 20),
-    hex.slice(20)
-  ].join('-')
+  const id = formatInstallationId(bytes)
 
   localStorage.setItem(KEY, id)
 
@@ -64,43 +49,27 @@ export function browserLabel(agent: string): string {
   return `${browser} — ${system}`
 }
 
-const pending = new Map<string, Promise<string>>()
+export const registerKnownDevice = createDeviceRegistrar(async (token: string) => {
+  if (sessionStorage.getItem('token') !== token) {
+    throw new Error('Session modifiée')
+  }
 
-export function registerKnownDevice(
-  token: string
-): Promise<string> {
-  const previous = pending.get(token)
+  const id = getInstallationId()
 
-  if (previous) return previous
-
-  const operation = (async () => {
-    if (sessionStorage.getItem('token') !== token) {
-      throw new Error('Session modifiée')
-    }
-
-    const id = getInstallationId()
-
-    await apiRequest(`/profile/me/devices/${id}`, {
-      method: 'PUT',
-      headers: {
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        platform: 'web',
-        label: browserLabel(navigator.userAgent),
-        version: ''
-      })
+  await apiRequest(`/profile/me/devices/${id}`, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({
+      platform: 'web',
+      label: browserLabel(navigator.userAgent),
+      version: ''
     })
-
-    return id
-  })().finally(() => {
-    pending.delete(token)
   })
 
-  pending.set(token, operation)
-
-  return operation
-}
+  return id
+})
 
 export async function listKnownDevices(
   token: string

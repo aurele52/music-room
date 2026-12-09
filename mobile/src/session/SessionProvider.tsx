@@ -1,3 +1,4 @@
+import { closeFriendsRealtimeForToken } from '../lib/friendsRealtime'
 import { clearUserCache } from '../lib/offline/database'
 import {
   invalidateUserCacheGeneration,
@@ -427,6 +428,7 @@ function ConfiguredSessionProvider({
         // Fermer les connexions privées avant la mise
         // à jour de la navigation.
         closeRealtimeForToken(activeToken)
+        closeFriendsRealtimeForToken(activeToken)
       }
 
       const nextUserId = next.status === 'authenticated'

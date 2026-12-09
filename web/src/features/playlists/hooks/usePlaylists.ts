@@ -1,3 +1,4 @@
+import { MAX_PLAYLISTS, MAX_PLAYLIST_ITEMS } from '@music-room/shared'
 import { useCatalogChoices } from '../../voting/hooks/useCatalogChoices'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -22,7 +23,7 @@ export function usePlaylists(props: Props) {
 
   async function createPlaylist(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!data.canEdit || data.playlists.length >= 20) return
+    if (!data.canEdit || data.playlists.length >= MAX_PLAYLISTS) return
 
     const successful = await perform(
       () => request(
@@ -62,7 +63,7 @@ export function usePlaylists(props: Props) {
     if (
       !playlist ||
       !canEditItems(playlist) ||
-      playlist.items.length >= 100
+      playlist.items.length >= MAX_PLAYLIST_ITEMS
     ) return
 
     const selected = choices.tracks.find(

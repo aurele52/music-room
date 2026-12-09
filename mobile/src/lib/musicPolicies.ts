@@ -1,3 +1,6 @@
+import type { MusicAccessPolicy, MusicPolicies, MusicPolicyForm } from '@music-room/shared'
+export type { MusicAccessPolicy, MusicPolicies, MusicPolicyForm } from '@music-room/shared'
+
 import { api } from './api'
 
 // Le backend conserve toujours l'autorité finale.
@@ -9,32 +12,7 @@ import {
   parseLocalDateTime
 } from './eventDraft'
 
-export type MusicAccessPolicy = 'PUBLIC' | 'INVITED_ONLY'
-
-export interface MusicPolicies {
-  votePolicy: MusicAccessPolicy
-  editPolicy: MusicAccessPolicy
-  voteWindowStart: string | null
-  voteWindowEnd: string | null
-  voteLatitude: number | null
-  voteLongitude: number | null
-  voteRadiusMeters: number | null
-}
-
-export interface MusicPolicyForm {
-  votePolicy: MusicAccessPolicy
-  editPolicy: MusicAccessPolicy
-  timeEnabled: boolean
-  timeStart: string
-  timeEnd: string
-  geoEnabled: boolean
-  latitude: string
-  longitude: string
-  radius: string
-}
-
-const uuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { UUID_PATTERN as uuid } from '@music-room/shared'
 
 export function validMusicPolicyEventId(
   eventId: string

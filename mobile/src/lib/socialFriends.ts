@@ -21,7 +21,7 @@ export interface SocialProfile extends SearchUser {
   friendsBio?: string
 }
 
-export interface SearchUsersResponse {
+interface SearchUsersResponse {
   users: SearchUser[]
 }
 
@@ -31,8 +31,7 @@ export interface SocialLists {
   outgoing: FriendRelation[]
 }
 
-const uuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { UUID_PATTERN as uuid } from '@music-room/shared'
 
 export function validSocialId(value: string): boolean {
   return uuid.test(value)

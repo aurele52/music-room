@@ -1,3 +1,4 @@
+import { hasAsciiControlCharacters } from '@music-room/shared'
 import { Router } from 'express'
 import { Prisma } from '@prisma/client'
 import { prisma } from '../db.js'
@@ -106,10 +107,7 @@ eventsRouter.get('/discover', async (req, res) => {
 
     const result = value.trim()
 
-    const invalid = [...result].some((character) => {
-      const code = character.charCodeAt(0)
-      return code < 32 || code === 127
-    })
+    const invalid = hasAsciiControlCharacters(result)
 
     if (result.length > max || invalid) return null
 

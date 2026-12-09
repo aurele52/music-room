@@ -1,3 +1,5 @@
+import { isUuid as validId } from '@music-room/shared'
+import type { RequestHandler } from 'express'
 import { Router } from 'express'
 import {
   CatalogError, selectCatalogTrack, rememberCatalogTrack
@@ -13,16 +15,8 @@ import { requireAuth } from '../middleware/requireAuth.js'
 import { notifyTracksChanged } from '../realtime.js'
 import { lockEventMusic } from '../services/eventMusicLock.js'
 
-class TrackCreationError extends Error {
-  constructor(
-    public readonly status: number,
-    message: string
-  ) {
-    super(message)
-  }
-}
 
-class VoteWriteError extends Error {
+class TrackError extends Error {
   constructor(
     public readonly status: number,
     message: string
@@ -35,11 +29,7 @@ export const tracksRouter = Router()
 
 tracksRouter.use(requireAuth)
 
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-function validId(value: unknown): value is string {
-  return typeof value === 'string' && uuidPattern.test(value)
-}
 
 // Les invitations en attente ne donnent aucun droit musical.
 async function eventAccess(
@@ -204,19 +194,19 @@ tracksRouter.post('/events/:eventId', async (req, res) => {
       const access = await eventAccess(eventId, userId, tx)
 
       if (!access || !access.readable) {
-        throw new TrackCreationError(
+        throw new TrackError(
           404, 'Événement introuvable'
         )
       }
 
       if (!access.writable && !access.publicVote) {
-        throw new TrackCreationError(
+        throw new TrackError(
           403, 'Participation requise'
         )
       }
 
       if (access.finished) {
-        throw new TrackCreationError(
+        throw new TrackError(
           409, 'Événement terminé'
         )
       }
@@ -228,7 +218,7 @@ tracksRouter.post('/events/:eventId', async (req, res) => {
         })
 
         if (user?.subscription !== 'PREMIUM') {
-          throw new TrackCreationError(
+          throw new TrackError(
             403, 'Abonnement Premium requis'
           )
         }
@@ -249,7 +239,7 @@ tracksRouter.post('/events/:eventId', async (req, res) => {
       })
 
       if (duplicate) {
-        throw new TrackCreationError(
+        throw new TrackError(
           409, 'Morceau deja propose'
         )
       }
@@ -259,7 +249,7 @@ tracksRouter.post('/events/:eventId', async (req, res) => {
       })
 
       if (count >= 100) {
-        throw new TrackCreationError(
+        throw new TrackError(
           409, 'Maximum de 100 morceaux atteint'
         )
       }
@@ -288,7 +278,7 @@ tracksRouter.post('/events/:eventId', async (req, res) => {
     void notifyTracksChanged(eventId)
     res.status(201).json({ track })
   } catch (error) {
-    if (error instanceof TrackCreationError || error instanceof CatalogError) {
+    if (error instanceof TrackError || error instanceof CatalogError) {
       res.status(error.status).json({ error: error.message })
       return
     }
@@ -332,18 +322,18 @@ tracksRouter.delete('/:trackId', async (req, res) => {
       )
 
       if (!current || !access || !access.readable) {
-        throw new VoteWriteError(404, 'Morceau introuvable')
+        throw new TrackError(404, 'Morceau introuvable')
       }
 
       if (
         (!access.writable && !access.publicVote) ||
         (current.proposerId !== userId && !access.organizer)
       ) {
-        throw new VoteWriteError(403, 'Suppression interdite')
+        throw new TrackError(403, 'Suppression interdite')
       }
 
       if (access.finished) {
-        throw new VoteWriteError(409, 'Événement terminé')
+        throw new TrackError(409, 'Événement terminé')
       }
 
       await tx.eventTrack.delete({
@@ -354,7 +344,7 @@ tracksRouter.delete('/:trackId', async (req, res) => {
     void notifyTracksChanged(track.eventId)
     res.json({ message: 'Morceau supprimé' })
   } catch (error) {
-    if (error instanceof VoteWriteError) {
+    if (error instanceof TrackError) {
       res.status(error.status).json({ error: error.message })
       return
     }
@@ -365,191 +355,128 @@ tracksRouter.delete('/:trackId', async (req, res) => {
 })
 
 // Un vote positif maximum par utilisateur et par morceau.
-tracksRouter.post('/:trackId/vote', async (req, res) => {
-  const userId: string = res.locals.userId
-  const trackId = req.params.trackId
+// Gestion commune des votes, avec les memes controles
+// de droits, de position, de temps et de concurrence.
+function voteHandler(
+  adding: boolean
+): RequestHandler<{ trackId: string }> {
+  return async (req, res) => {
+    const userId: string = res.locals.userId
+    const trackId = req.params.trackId
 
-  if (!validId(trackId)) {
-    res.status(400).json({ error: 'Morceau invalide' })
-    return
-  }
-
-  try {
-    const track = await prisma.eventTrack.findUnique({
-      where: { id: trackId },
-      select: { eventId: true }
-    })
-
-    if (!track) {
-      res.status(404).json({ error: 'Morceau introuvable' })
+    if (!validId(trackId)) {
+      res.status(400).json({ error: 'Morceau invalide' })
       return
     }
 
-    await prisma.$transaction(async (tx) => {
-      // POST : verrou avant relecture des droits.
-      await lockEventMusic(tx, track.eventId)
-
-      // Le morceau a pu etre supprime avant le verrou.
-      const currentTrack = await tx.eventTrack.findUnique({
+    try {
+      const track = await prisma.eventTrack.findUnique({
         where: { id: trackId },
-        select: { id: true }
+        select: { eventId: true }
       })
 
-      if (!currentTrack) {
-        throw new VoteWriteError(
-          404, 'Morceau introuvable'
+      if (!track) {
+        res.status(404).json({ error: 'Morceau introuvable' })
+        return
+      }
+
+      await prisma.$transaction(async (tx) => {
+        // Verrou avant relecture des droits.
+        await lockEventMusic(tx, track.eventId)
+
+        // Le morceau a pu etre supprime avant le verrou.
+        const currentTrack = await tx.eventTrack.findUnique({
+          where: { id: trackId },
+          select: { id: true }
+        })
+
+        if (!currentTrack) {
+          throw new TrackError(
+            404, 'Morceau introuvable'
+          )
+        }
+
+        const access = await eventAccess(
+          track.eventId, userId, tx
         )
-      }
 
-      const access = await eventAccess(
-        track.eventId, userId, tx
-      )
+        if (!access || !access.readable) {
+          throw new TrackError(404, 'Morceau introuvable')
+        }
 
-      if (!access || !access.readable) {
-        throw new VoteWriteError(404, 'Morceau introuvable')
-      }
+        if (!access.writable && !access.publicVote) {
+          throw new TrackError(403, 'Participation requise')
+        }
 
-      if (!access.writable && !access.publicVote) {
-        throw new VoteWriteError(403, 'Participation requise')
-      }
+        if (access.finished) {
+          throw new TrackError(409, 'Événement terminé')
+        }
 
-      if (access.finished) {
-        throw new VoteWriteError(409, 'Événement terminé')
-      }
+        if (!isVoteTimeAllowed(access.restrictions)) {
+          throw new TrackError(
+            403, 'Vote hors de la plage horaire'
+          )
+        }
 
-      if (!isVoteTimeAllowed(access.restrictions)) {
-        throw new VoteWriteError(
-          403, 'Vote hors de la plage horaire'
-        )
-      }
+        if (!isVoteLocationAllowed(
+          access.restrictions, req.body
+        )) {
+          throw new TrackError(
+            403, 'Position GPS absente ou hors zone'
+          )
+        }
 
-      if (!isVoteLocationAllowed(
-        access.restrictions, req.body
-      )) {
-        throw new VoteWriteError(
-          403, 'Position GPS absente ou hors zone'
-        )
-      }
+        if (adding) {
+          await tx.trackVote.create({
+            data: { trackId, userId }
+          })
+        } else {
+          const deleted = await tx.trackVote.deleteMany({
+            where: { trackId, userId }
+          })
 
-      await tx.trackVote.create({
-        data: { trackId, userId }
+          if (deleted.count !== 1) {
+            throw new TrackError(404, 'Vote introuvable')
+          }
+        }
+      }, {
+        maxWait: 5000,
+        timeout: 10000
       })
-    }, {
-      maxWait: 5000,
-      timeout: 10000
-    })
 
-    // Notifications uniquement après COMMIT.
-    void notifyTracksChanged(track.eventId)
-    res.status(201).json({ message: 'Vote enregistré' })
-  } catch (error) {
-    if (error instanceof VoteWriteError) {
-      res.status(error.status).json({ error: error.message })
-      return
+      // Notification uniquement apres COMMIT.
+      void notifyTracksChanged(track.eventId)
+
+      if (adding) {
+        res.status(201).json({ message: 'Vote enregistré' })
+      } else {
+        res.json({ message: 'Vote retiré' })
+      }
+    } catch (error) {
+      if (error instanceof TrackError) {
+        res.status(error.status).json({ error: error.message })
+        return
+      }
+
+      if (
+        adding &&
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        res.status(409).json({ error: 'Vote déjà enregistré' })
+        return
+      }
+
+      console.error('Track vote error:', error)
+
+      res.status(500).json({
+        error: adding
+          ? 'Vote impossible'
+          : 'Retrait du vote impossible'
+      })
     }
-
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === 'P2002'
-    ) {
-      res.status(409).json({ error: 'Vote déjà enregistré' })
-      return
-    }
-
-    console.error('Track vote error:', error)
-    res.status(500).json({ error: 'Vote impossible' })
   }
-})
+}
 
-// Retirer uniquement son propre vote.
-tracksRouter.delete('/:trackId/vote', async (req, res) => {
-  const userId: string = res.locals.userId
-  const trackId = req.params.trackId
-
-  if (!validId(trackId)) {
-    res.status(400).json({ error: 'Morceau invalide' })
-    return
-  }
-
-  try {
-    const track = await prisma.eventTrack.findUnique({
-      where: { id: trackId },
-      select: { eventId: true }
-    })
-
-    if (!track) {
-      res.status(404).json({ error: 'Morceau introuvable' })
-      return
-    }
-
-    await prisma.$transaction(async (tx) => {
-      // DELETE : verrou avant relecture des droits.
-      await lockEventMusic(tx, track.eventId)
-
-      // Le morceau a pu etre supprime avant le verrou.
-      const currentTrack = await tx.eventTrack.findUnique({
-        where: { id: trackId },
-        select: { id: true }
-      })
-
-      if (!currentTrack) {
-        throw new VoteWriteError(
-          404, 'Morceau introuvable'
-        )
-      }
-
-      const access = await eventAccess(
-        track.eventId, userId, tx
-      )
-
-      if (!access || !access.readable) {
-        throw new VoteWriteError(404, 'Morceau introuvable')
-      }
-
-      if (!access.writable && !access.publicVote) {
-        throw new VoteWriteError(403, 'Participation requise')
-      }
-
-      if (access.finished) {
-        throw new VoteWriteError(409, 'Événement terminé')
-      }
-
-      if (!isVoteTimeAllowed(access.restrictions)) {
-        throw new VoteWriteError(
-          403, 'Vote hors de la plage horaire'
-        )
-      }
-
-      if (!isVoteLocationAllowed(
-        access.restrictions, req.body
-      )) {
-        throw new VoteWriteError(
-          403, 'Position GPS absente ou hors zone'
-        )
-      }
-
-      const deleted = await tx.trackVote.deleteMany({
-        where: { trackId, userId }
-      })
-
-      if (deleted.count !== 1) {
-        throw new VoteWriteError(404, 'Vote introuvable')
-      }
-    }, {
-      maxWait: 5000,
-      timeout: 10000
-    })
-
-    // Notifications uniquement après COMMIT.
-    void notifyTracksChanged(track.eventId)
-    res.json({ message: 'Vote retiré' })
-  } catch (error) {
-    if (error instanceof VoteWriteError) {
-      res.status(error.status).json({ error: error.message })
-      return
-    }
-
-    console.error('Track vote error:', error)
-    res.status(500).json({ error: 'Retrait du vote impossible' })
-  }
-})
+tracksRouter.post('/:trackId/vote', voteHandler(true))
+tracksRouter.delete('/:trackId/vote', voteHandler(false))
