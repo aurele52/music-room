@@ -5,7 +5,6 @@ cd "$(dirname "$0")/.."
 
 echo "===== MUSIC ROOM - TESTS ISOLES ====="
 
-PROVIDER="${PROVIDER:-docker}"
 
 # Lire l'URL actuelle et ne changer que le nom de la base.
 # Aucune donnée de connexion ne sera affichée.
@@ -68,10 +67,10 @@ echo "BASE PRINCIPALE : protegee"
 echo
 echo "===== POSTGRESQL ====="
 
-"$PROVIDER" compose up -d db >/dev/null
+docker compose up -d db >/dev/null
 
 EXISTS="$(
-    "$PROVIDER" compose exec -T db \
+    docker compose exec -T db \
         psql -U musicroom -d postgres -tAc \
         "SELECT 1 FROM pg_database WHERE datname = 'musicroom_test';"
 )"
@@ -79,7 +78,7 @@ EXISTS="$(
 if [ "$EXISTS" = "1" ]; then
     echo "Base musicroom_test deja presente"
 else
-    "$PROVIDER" compose exec -T db \
+    docker compose exec -T db \
         createdb -U musicroom musicroom_test
     echo "Base musicroom_test creee"
 fi

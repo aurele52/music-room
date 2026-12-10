@@ -1,84 +1,55 @@
-PROVIDER ?= "podman"
-MANAGER ?= "pnpm"
-PYTHON_CMD ?= "python3"
-PNPM_TEMPORARY_HOME ?= "/var/tmp/pnpm"
+.DEFAULT_GOAL := install
 
-.PHONY: install  install_pnpm db db-down api web mobile build check migrate status test clean dev 
+.PHONY: install reset clean
+.PHONY: db db-down db-ready mail mail-down
+.PHONY: api dev web mobile
+.PHONY: migrate status seed
+.PHONY: build check lint test
 
-install_pnpm:
-	mkdir -p "$(PNPM_TEMPORARY_HOME)" && chmod 700 "$(PNPM_TEMPORARY_HOME)"
-	curl -fsSL https://get.pnpm.io/install.sh | env PNPM_HOME="$(PNPM_TEMPORARY_HOME)" sh -
+install:
+	@echo "===== Verification des outils ====="
+	@command -v node >/dev/null
+	@command -v pnpm >/dev/null
+	@command -v python3 >/dev/null
+	@docker compose version
+	@test "$$(pnpm --version)" = "$$(node -p 'require("./package.json").packageManager.split("@").pop()')" || { echo "Version pnpm incorrecte"; exit 1; }
+	@echo "===== Configuration ====="
+	python3 scripts/setup-env.py
+	@echo "===== Dependances ====="
+	pnpm install --frozen-lockfile
+	@echo "===== Prisma ====="
+	pnpm db:generate
+	@echo "===== Generation des audios ====="
+	python3 scripts/generate-audio.py
+	@echo "===== Services Docker ====="
+	docker compose up -d
+	$(MAKE) migrate
+	@echo "===== INSTALLATION TERMINEE ====="
+
+reset:
+	@echo "ATTENTION : suppression des donnees Music Room"
+	python3 scripts/setup-env.py
+	docker compose down --volumes --remove-orphans
+	rm -rf api/dist mobile/dist mobile/.expo .turbo
+	rm -f .dev-mails.jsonl api/.dev-mails.jsonl
+	$(MAKE) install
+	@echo "===== RESET TERMINE ====="
 
 clean:
-	$(PROVIDER) compose down --volumes --remove-orphans
-	bash scripts/portable-tailscale.sh clean
-	@p=$(PNPM_TEMPORARY_HOME); if [ -d "$$p" ] && [ -O "$$p" ]; then rm -rf -- "$$p"; fi
-	rm -rf -- "/tmp/pnpm-$$(id -u)"
-	@echo "Nettoyage Music Room termine."
-
-install: install_pnpm
-	$(MANAGER) install --frozen-lockfile
-	$(MANAGER) db:generate
-	$(PYTHON_CMD) scripts/generate-audio.py
+	docker compose down --remove-orphans
+	rm -rf api/dist mobile/dist mobile/.expo .turbo
+	@echo "===== NETTOYAGE TERMINE ====="
 
 db:
-	$(PROVIDER) compose up -d db
+	docker compose up -d db
 
 db-down:
-	$(PROVIDER) compose down
-
-api:
-	$(MANAGER) dev:api
-
-web:
-	$(MANAGER) dev:web
-
-mobile:
-	$(MANAGER) dev:mobile
-
-migrate: db-ready
-	$(MANAGER) db:migrate
-
-status:
-	$(MANAGER) db:status
-
-build:
-	$(MANAGER) build
-
-check:
-	$(MANAGER) check
-
-test:
-	PROVIDER="$(PROVIDER)" bash scripts/validate-all.sh
-
-dev:
-	$(MANAGER) dev
-
-.PHONY: mail mail-down lint
-
-mail:
-	$(PROVIDER) compose up -d mailpit
-
-mail-down:
-	$(PROVIDER) compose stop mailpit
-
-lint:
-	$(MANAGER) --filter music-room-mobile lint
-
-.PHONY: seed
-seed: migrate
-	cd api && node scripts/seed-users.mjs
-
-.PHONY: env
-env:
-	PROVIDER="$(PROVIDER)" $(PYTHON_CMD) scripts/setup-env.py
-
-.PHONY: db-ready
+	docker compose down
 
 db-ready: db
 	@echo "Attente de PostgreSQL..."
 	@for i in $$(seq 1 60); do \
-		if $(PROVIDER) compose exec -T db pg_isready -h 127.0.0.1 >/dev/null 2>&1; then \
+		if docker compose exec -T db pg_isready -h 127.0.0.1 -U musicroom -d musicroom >/dev/null 2>&1; then \
 			echo "PostgreSQL disponible"; \
 			exit 0; \
 		fi; \
@@ -87,16 +58,43 @@ db-ready: db
 	echo "ERREUR : PostgreSQL indisponible"; \
 	exit 1
 
-.PHONY: install_tailscale clean
+mail:
+	docker compose up -d mailpit
 
-TAILSCALE_VERSION ?= 1.106.4
+mail-down:
+	docker compose stop mailpit
 
-install_tailscale:
-	bash scripts/portable-tailscale.sh install "$(TAILSCALE_VERSION)"
+migrate: db-ready
+	pnpm --filter music-room-api exec prisma migrate deploy
 
-rule_new:
-	cd mobile && npx expo prebuild --platform android
+status:
+	pnpm db:status
 
-gradle_it: 
-	cd mobile/android &&  ./gradlew assembleDebug
-	# ouputs there mobile/android/app/build/outputs/apk/debug/app-debug.apk
+seed: migrate
+	cd api && node scripts/seed-users.mjs
+
+api:
+	pnpm dev:api
+
+dev: api
+
+web:
+	pnpm dev:web
+
+mobile:
+	pnpm dev:mobile
+
+build:
+	pnpm build
+	cd mobile && pnpm exec expo prebuild --platform android
+	cd mobile/android && ./gradlew assembleDebug
+	@echo "APK : mobile/android/app/build/outputs/apk/debug/app-debug.apk"
+
+check:
+	pnpm check
+
+lint:
+	pnpm --filter music-room-mobile lint
+
+test:
+	bash scripts/validate-all.sh

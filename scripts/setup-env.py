@@ -35,7 +35,7 @@ def create_env(path, content):
 
 def docker(*args):
     return subprocess.check_output(
-        [os.environ.get("PROVIDER", "docker"), *args],
+        ["docker", *args],
         text=True
     ).strip()
 

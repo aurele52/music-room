@@ -31,53 +31,67 @@ configurer les permissions musicales et partager une soiree par QR code.
 ## Prerequis
 
 - Node.js
-- pnpm
-- Podman avec Compose, ou Docker avec Compose (`PROVIDER=docker`)
+- pnpm (version declaree dans package.json)
+- Docker avec Docker Compose
 - Python 3
+- Java et Android SDK pour compiler l'APK Android
 
 ## Installation
 
-Configurer les fichiers `.env` avec `make env` (ou `make env PROVIDER=docker`).
-Renseigner le Client ID Google au moment de la correction. Les fichiers
-existants sont conserves par le script.
-Utiliser le meme `PROVIDER` pour les commandes concernant les conteneurs.
-
-Installer les dependances :
-
     make install
 
-Demarrer PostgreSQL et Mailpit :
+Cette commande configure les fichiers .env, installe les
+dependances, genere Prisma et les audios de demonstration,
+demarre PostgreSQL et Mailpit et applique les migrations.
 
-    make db
-    make mail
+Les fichiers .env existants sont conserves.
+Configurer le Client ID Google pour utiliser Google Sign-In.
 
-Appliquer les migrations :
+## Reinitialisation
 
-    make migrate
+    make reset
+
+ATTENTION : supprime les conteneurs et volumes Docker du projet,
+puis reinstalle Music Room avec une base de donnees vide.
+
+Les fichiers .env sont conserves.
 
 ## Lancement
 
-Dans deux terminaux sur la machine serveur :
+Dans deux terminaux :
 
-    make dev       # API
-    make mobile    # Expo Android et Web
+    make dev
+    make mobile
 
-Sur le PC client, ouvrir un tunnel SSH vers cette machine :
+La version Web peut aussi etre lancee directement :
 
-    ssh -N -o ExitOnForwardFailure=yes \
-      -L 8081:127.0.0.1:8081 \
-      -L 3100:127.0.0.1:3100 \
+    make web
+
+Si le serveur est distant, utiliser un tunnel SSH depuis le PC :
+
+    ssh -N -o ExitOnForwardFailure=yes \\
+      -L 8081:127.0.0.1:8081 \\
+      -L 3100:127.0.0.1:3100 \\
       -L 8025:127.0.0.1:8025 utilisateur@serveur
 
-Ouvrir http://localhost:8081 et, si necessaire, configurer
-http://localhost:3100 comme adresse API dans les parametres du frontend.
-Pour Google Web, autoriser l'origine http://localhost:8081 dans Google Cloud.
-Sur Android, utiliser le build natif compatible SDK 58, le serveur Metro
-et l'adresse API joignable depuis le telephone (par exemple via Tailscale).
-Le tunnel SSH du PC ne concerne pas le telephone.
+Application Web : http://localhost:8081
+API : http://localhost:3100
+Swagger : http://localhost:3100/api/docs/
+Mailpit : http://localhost:8025
 
-`make api` est un alias de lancement du backend. `make web` lance
-Expo directement en mode Web, en alternative a `make mobile`, pas en parallele.
+Sur Android, configurer une adresse API et un serveur Metro
+accessibles depuis le telephone.
+
+## Compilation
+
+    make build
+
+Compile le backend, exporte Expo Web et Android,
+genere le projet Android et compile l'APK debug.
+
+APK :
+
+    mobile/android/app/build/outputs/apk/debug/app-debug.apk
 
 ## Ports
 
@@ -97,11 +111,9 @@ Expo directement en mode Web, en alternative a `make mobile`, pas en parallele.
     make build
     make test
 
-`make build` compile le backend et exporte les bundles Expo Web et Android.
-Un export Android n'est pas un APK.
+`make build` compile egalement l'APK Android.
 `make test` verifie TypeScript, ESLint, les tests mobiles, les deux exports
 Expo et les tests backend dans la base PostgreSQL isolee `musicroom_test`.
-Pour Docker, utiliser `make test PROVIDER=docker`.
 Les anciens tests Vite restent consultables dans l'historique Git;
 les interactions graphiques Expo doivent aussi etre verifiees manuellement.
 
@@ -123,34 +135,3 @@ Les bonus sont en cours de developpement et de validation.
 
 Les fichiers .env et les identifiants ne doivent jamais etre
 ajoutes au depot Git.
-
-## Tooling 
-
-[android studio]("https://developer.android.com/studio/install")
-
-
-### Creer les recipients locaux pour le sdk android studio 
-```sh
-mkdir -p /var/tmp/fratardi/android/studio-config /var/tmp/fratardi/android/studio-system /var/tmp/fratardi/android/studio-plugins /var/tmp/fratardi/android/studio-log
-
-```
-
-```sh
-mkdir /var/tmp/android_studio
-mkdir /var/tmp/android_studio/gradle
-mkdir /var/tmp/android_studio/envHolder
-cd /var/tmp/android_studio
-wget https://edgedl.me.gvt1.com/android/studio/ide-zips/2026.2.3.6/android-studio-rabbit3-linux.tar.gz
-tar -xvf android-studio-rabbit3-linux.tar.gz
-```
-
-### Recipients  emulateur
-```sh
-mkdir -p /var/tmp/$USER/android-avd
-mv ~/.android/avd/* /var/tmp/$USER/android-avd/
-```
-
-### ajouter ca dans le .bashrc ou/et .shrc 
-```sh
-export ANDROID_AVD_HOME="/var/tmp/$USER/android-avd"
-```

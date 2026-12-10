@@ -5,9 +5,6 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 RESULT=0
-PROVIDER="${PROVIDER:-docker}"
-export PROVIDER
-
 run_test() {
     local name="$1"
     local log="$2"
@@ -66,7 +63,7 @@ run_test \
 echo
 echo "===== BASE PRINCIPALE ====="
 
-if ! "$PROVIDER" compose exec -T db \
+if ! docker compose exec -T db \
     psql -U musicroom -d musicroom -tAc \
     'SELECT COUNT(*) FROM "User";'
 then
