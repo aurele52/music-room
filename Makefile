@@ -102,4 +102,4 @@ test:
 .PHONY: env
 
 env:
-	$(MAKE) env
+	PROVIDER="$(PROVIDER)" $(PYTHON_CMD) scripts/setup-env.py
