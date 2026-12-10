@@ -25,3 +25,6 @@ package-lock.json
 
 # Audio de demonstration genere par make install
 api/audio/*.wav
+
+# Resultats JMeter
+benchmarks/results/

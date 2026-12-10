@@ -108,3 +108,14 @@ env:
 	cp ~/env-music/envapi ./api/.env
 	cp ~/env-music/envmobile ./mobile/.env
 	chmod 600 .env api/.env mobile/.env
+
+
+USERS ?= 10
+DURATION ?= 60
+RAMP ?= 5
+DELAY ?= 300
+
+.PHONY: benchmark
+
+benchmark:
+	bash benchmarks/run.sh "$(USERS)" "$(DURATION)" "$(RAMP)" "$(DELAY)"
