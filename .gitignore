@@ -9,9 +9,8 @@ build/
 coverage/
 *.tsbuildinfo
 
-#lock files 
+# Lockfile npm non utilise (pnpm-lock.yaml doit rester suivi)
 package-lock.json
-pnmp-lock.yaml
 
 
 # Secrets et environnement

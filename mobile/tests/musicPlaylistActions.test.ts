@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   buildPlaylistItemDraft,
   buildReorderPayload,
+  buildDropReorderPayload,
   canDeleteMusicPlaylist,
   canManagePlaylistItems,
   canEditPlaylistItems,
@@ -338,4 +339,35 @@ test('configuration sans permission individuelle interdite', () => {
     }, playlistId),
     false
   )
+})
+
+test('drop vers le dernier morceau conserve la revision', () => {
+  assert.deepEqual(buildDropReorderPayload(playlist, a, c, 7), {
+    itemIds: [b, c, a], revision: 7
+  })
+  assert.deepEqual(playlist.items.map(item => item.id), [a, b, c])
+})
+
+test('drop vers le premier morceau', () => {
+  assert.deepEqual(buildDropReorderPayload(playlist, c, a, 7), {
+    itemIds: [c, a, b], revision: 7
+  })
+})
+
+test('drop refuse une revision obsolete', () => {
+  assert.throws(() => buildDropReorderPayload(playlist, a, c, 6), /playlist a changé/)
+})
+
+test('drop refuse un morceau inconnu', () => {
+  assert.throws(() => buildDropReorderPayload(playlist, a, playlistId, 7), /Déplacement impossible/)
+})
+
+test('drop refuse la meme position', () => {
+  assert.throws(() => buildDropReorderPayload(playlist, b, b, 7), /Déplacement impossible/)
+})
+
+test('drop refuse les identifiants dupliques', () => {
+  assert.throws(() => buildDropReorderPayload({
+    ...playlist, items: [playlist.items[0]!, playlist.items[0]!]
+  }, a, c, 7), /Liste de morceaux invalide/)
 })

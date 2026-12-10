@@ -35,7 +35,7 @@ def create_env(path, content):
 
 def docker(*args):
     return subprocess.check_output(
-        ["docker", *args],
+        [os.environ.get("PROVIDER", "docker"), *args],
         text=True
     ).strip()
 
@@ -43,7 +43,6 @@ def docker(*args):
 root = Path(".env")
 api = Path("api/.env")
 mobile = Path("mobile/.env")
-web = Path("web/.env")
 
 root_env = read_env(root)
 api_env = read_env(api)
@@ -113,12 +112,11 @@ if root.exists() and not root_env.get("DB_PASSWORD"):
         "Ajoute DB_PASSWORD dans le .env racine existant"
     )
 
-# Configuration Google commune aux trois applications.
+# Configuration Google commune au backend et a Expo.
 TEST_GOOGLE_ID = "music-room-test.apps.googleusercontent.com"
 
 google_files = [
     (api, "GOOGLE_CLIENT_ID"),
-    (web, "VITE_GOOGLE_CLIENT_ID"),
     (mobile, "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID")
 ]
 
@@ -175,14 +173,9 @@ create_env(
 )
 
 create_env(
-    web,
-    Path("web/.env.example").read_text()
-    .replace("YOUR_GOOGLE_CLIENT_ID", google_id)
-)
-
-create_env(
     mobile,
     "EXPO_PUBLIC_API_URL=http://10.0.2.2:3100\n"
+    "EXPO_PUBLIC_APP_WEB_URL=http://localhost:8081\n"
     f"EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID={google_id}\n"
 )
 

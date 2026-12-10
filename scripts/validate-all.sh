@@ -5,6 +5,8 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 RESULT=0
+PROVIDER="${PROVIDER:-docker}"
+export PROVIDER
 
 run_test() {
     local name="$1"
@@ -37,19 +39,24 @@ run_test \
     pnpm check
 
 run_test \
-    "TESTS WEB" \
-    /tmp/music-room-web-tests.log \
-    pnpm --filter music-room-web test:unit
-
-run_test \
     "TYPESCRIPT TESTS MOBILE" \
     /tmp/music-room-mobile-check.log \
     pnpm --filter music-room-mobile check:tests
 
 run_test \
+    "LINT EXPO" \
+    /tmp/music-room-mobile-lint.log \
+    pnpm --filter music-room-mobile lint
+
+run_test \
     "TESTS MOBILE" \
     /tmp/music-room-mobile-tests.log \
     pnpm --filter music-room-mobile test
+
+run_test \
+    "BUILD EXPO WEB ET ANDROID" \
+    /tmp/music-room-expo-build.log \
+    pnpm --filter music-room-mobile build
 
 run_test \
     "BACKEND ET INTEGRATION ISOLES" \
@@ -59,7 +66,7 @@ run_test \
 echo
 echo "===== BASE PRINCIPALE ====="
 
-if ! docker compose exec -T db \
+if ! "$PROVIDER" compose exec -T db \
     psql -U musicroom -d musicroom -tAc \
     'SELECT COUNT(*) FROM "User";'
 then

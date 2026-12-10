@@ -9,7 +9,7 @@ import {
 import PlaylistPermissionSettings from './PlaylistPermissionSettings'
 import type { PlaylistState } from '../hooks/usePlaylists'
 import AddTrackForm from './AddTrackForm'
-import PlaylistTrack from './PlaylistTrack'
+import PlaylistTrackList from './PlaylistTrackList'
 import { styles } from './playlistStyles'
 
 interface Props {
@@ -95,15 +95,7 @@ export default function PlaylistCard({
         </Notice>
       ) : null}
 
-      {playlist.items.map((item, index) => (
-        <PlaylistTrack
-          key={item.id}
-          state={state}
-          playlist={playlist}
-          item={item}
-          index={index}
-        />
-      ))}
+      <PlaylistTrackList state={state} playlist={playlist} />
 
       {canDeleteMusicPlaylist(listing, playlist.id) ? (
         <Action

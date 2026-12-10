@@ -16,6 +16,7 @@ import {
   canChangePlaylistPermissions,
   deleteMusicPlaylist,
   moveMusicPlaylistItem,
+  dropMusicPlaylistItem,
   removeMusicPlaylistItem,
   type PlaylistItemDraft
 } from '../../../../shared/music/musicPlaylistActions'
@@ -303,6 +304,22 @@ export function usePlaylistActions(data: PlaylistData) {
     )
   }
 
+  function dropItem(
+    playlistId: string,
+    sourceId: string,
+    targetId: string,
+    revision: number
+  ) {
+    if (!listing || !canEditPlaylistItems(listing, playlistId) ||
+        sourceId === targetId) return
+    const playlist = listing.playlists.find(row => row.id === playlistId)
+    if (!playlist) return
+    void perform(
+      () => dropMusicPlaylistItem(playlist, sourceId, targetId, revision, token),
+      'Ordre enregistré.'
+    )
+  }
+
   function changePermissions(
     playlistId: string,
     permissions: PlaylistPermissions
@@ -336,6 +353,7 @@ export function usePlaylistActions(data: PlaylistData) {
     addItem,
     confirmRemoveItem,
     confirmDeletePlaylist,
-    moveItem
+    moveItem,
+    dropItem
   }
 }

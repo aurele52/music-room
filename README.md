@@ -12,8 +12,7 @@ configurer les permissions musicales et partager une soiree par QR code.
 
 ## Technologies
 
-- Web : React, Vite, TypeScript
-- Mobile : React Native, Expo, TypeScript
+- Frontend Android et Web : React Native, Expo SDK 58, TypeScript
 - Backend : Express, TypeScript
 - Base de donnees : PostgreSQL, Prisma
 - Temps reel : Socket.IO
@@ -23,8 +22,8 @@ configurer les permissions musicales et partager une soiree par QR code.
 ## Structure
 
 - api/ : serveur REST, temps reel et base de donnees
-- web/ : application Web
-- mobile/ : application mobile
+- mobile/ : frontend unique Android et Web (Expo)
+- shared/ : contrats et logique partages
 - iot/ : developpements du bonus IoT
 - scripts/ : validation du projet
 - docs/ : documentation technique
@@ -33,12 +32,15 @@ configurer les permissions musicales et partager une soiree par QR code.
 
 - Node.js
 - pnpm
-- Docker et Docker Compose
+- Podman avec Compose, ou Docker avec Compose (`PROVIDER=docker`)
+- Python 3
 
 ## Installation
 
-Configurer les fichiers .env a partir des exemples disponibles.
-Definir DB_PASSWORD pour Docker Compose.
+Configurer les fichiers `.env` avec `make env` (ou `make env PROVIDER=docker`).
+Renseigner le Client ID Google au moment de la correction. Les fichiers
+existants sont conserves par le script.
+Utiliser le meme `PROVIDER` pour les commandes concernant les conteneurs.
 
 Installer les dependances :
 
@@ -55,26 +57,34 @@ Appliquer les migrations :
 
 ## Lancement
 
-API et Web :
+Dans deux terminaux sur la machine serveur :
 
-    make dev
+    make dev       # API
+    make mobile    # Expo Android et Web
 
-Application mobile :
+Sur le PC client, ouvrir un tunnel SSH vers cette machine :
 
-    make mobile
+    ssh -N -o ExitOnForwardFailure=yes \
+      -L 8081:127.0.0.1:8081 \
+      -L 3100:127.0.0.1:3100 \
+      -L 8025:127.0.0.1:8025 utilisateur@serveur
 
-Il est aussi possible de lancer les services individuellement :
+Ouvrir http://localhost:8081 et, si necessaire, configurer
+http://localhost:3100 comme adresse API dans les parametres du frontend.
+Pour Google Web, autoriser l'origine http://localhost:8081 dans Google Cloud.
+Sur Android, utiliser le build natif compatible SDK 58, le serveur Metro
+et l'adresse API joignable depuis le telephone (par exemple via Tailscale).
+Le tunnel SSH du PC ne concerne pas le telephone.
 
-    make api
-    make web
+`make api` est un alias de lancement du backend. `make web` lance
+Expo directement en mode Web, en alternative a `make mobile`, pas en parallele.
 
 ## Ports
 
 | Service | Port par defaut ou configure |
 |---|---|
 | API | 3100 |
-| Web | 3101 |
-| Expo | 8081 |
+| Expo (Web et Metro) | 8081 |
 | PostgreSQL | 5433 |
 | Mailpit SMTP | 1025 |
 | Mailpit Web | 8025 |
@@ -87,8 +97,13 @@ Il est aussi possible de lancer les services individuellement :
     make build
     make test
 
-Les tests backend utilisent une base PostgreSQL isolee :
-musicroom_test.
+`make build` compile le backend et exporte les bundles Expo Web et Android.
+Un export Android n'est pas un APK.
+`make test` verifie TypeScript, ESLint, les tests mobiles, les deux exports
+Expo et les tests backend dans la base PostgreSQL isolee `musicroom_test`.
+Pour Docker, utiliser `make test PROVIDER=docker`.
+Les anciens tests Vite restent consultables dans l'historique Git;
+les interactions graphiques Expo doivent aussi etre verifiees manuellement.
 
 ## Documentation
 

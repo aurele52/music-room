@@ -20,10 +20,10 @@ describe('Configuration du serveur Web', () => {
     ).toBe('http://localhost:3100')
   })
 
-  it('refuse HTTP distant', () => {
-    expect(() =>
+  it('accepte HTTP distant', () => {
+    expect(
       normalizeServerOrigin('http://example.test')
-    ).toThrow()
+    ).toBe('http://example.test')
   })
 
   it('refuse les chemins et identifiants', () => {

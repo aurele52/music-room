@@ -1,4 +1,4 @@
-import { hasAsciiControlCharacters , moveAdjacent , UUID_PATTERN as uuid } from '@music-room/shared'
+import { hasAsciiControlCharacters , moveAdjacent , moveItemAt , UUID_PATTERN as uuid } from '@music-room/shared'
 import { api } from '../api/api'
 import { canCreatePlaylist } from './musicPlaylists'
 import type {
@@ -115,13 +115,8 @@ export function canChangePlaylistPermissions(
   )
 }
 
-export function buildReorderPayload(
-  playlist: MusicPlaylist,
-  itemId: string,
-  direction: -1 | 1
-): { itemIds: string[]; revision: number } {
+function reorderIds(playlist: MusicPlaylist): string[] {
   requireId(playlist.id)
-  requireId(itemId)
 
   if (
     !Number.isSafeInteger(playlist.revision) ||
@@ -138,8 +133,17 @@ export function buildReorderPayload(
     throw new Error('Liste de morceaux invalide.')
   }
 
+  return itemIds
+}
+
+export function buildReorderPayload(
+  playlist: MusicPlaylist,
+  itemId: string,
+  direction: -1 | 1
+): { itemIds: string[]; revision: number } {
+  requireId(itemId)
   const reordered = moveAdjacent(
-    itemIds, itemId, direction
+    reorderIds(playlist), itemId, direction
   )
 
   if (!reordered) {
@@ -150,6 +154,39 @@ export function buildReorderPayload(
     itemIds: reordered,
     revision: playlist.revision
   }
+}
+
+// A drop is tied to the revision visible when the drag started.
+export function buildDropReorderPayload(
+  playlist: MusicPlaylist,
+  sourceId: string,
+  targetId: string,
+  revision: number
+): { itemIds: string[]; revision: number } {
+  requireId(sourceId)
+  requireId(targetId)
+  const ids = reorderIds(playlist)
+  if (revision !== playlist.revision) {
+    throw new Error('La playlist a changé. Réessaie.')
+  }
+  const reordered = moveItemAt(
+    ids, ids.indexOf(sourceId), ids.indexOf(targetId)
+  )
+  if (!reordered) throw new Error('Déplacement impossible.')
+  return { itemIds: reordered, revision }
+}
+
+export async function dropMusicPlaylistItem(
+  playlist: MusicPlaylist,
+  sourceId: string,
+  targetId: string,
+  revision: number,
+  token: string
+): Promise<void> {
+  const body = buildDropReorderPayload(playlist, sourceId, targetId, revision)
+  await api<unknown>(`/playlists/${requireId(playlist.id)}/order`, {
+    method: 'PUT', token, body
+  })
 }
 
 export async function addMusicPlaylistItem(

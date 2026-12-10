@@ -251,7 +251,10 @@ googleRouter.delete('/link', requireAuth, requireRecentAuth, async (req, res) =>
     }
 
     if (!(await bcrypt.compare(password, user.passwordHash))) {
-      res.status(401).json({ error: 'Mot de passe incorrect' });
+      res.status(403).json({
+        error: 'Mot de passe incorrect',
+        code: 'INVALID_PASSWORD'
+      });
       return;
     }
 

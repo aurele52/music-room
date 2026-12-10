@@ -241,17 +241,51 @@ test('Music Room - session musicale en direct', async (t) => {
       revision = next.body.session.revision
     })
 
-    await t.test('Ancienne navigation refusée', async () => {
-      for (const action of ['previous', 'jump']) {
-        const before = (await read(a)).body.session
-        const result = await control(a, action, revision)
+    await t.test('Commande jump toujours interdite', async () => {
+      const before = (await read(a)).body.session
+      const result = await control(a, 'jump', revision)
+      assert.equal(result.status, 400)
+      assert.deepEqual((await read(a)).body.session, before)
+    })
 
-        assert.equal(result.status, 400)
-        assert.deepEqual(
-          (await read(a)).body.session,
-          before
-        )
-      }
+    await t.test('Participant ne peut pas revenir en arrière', async () => {
+      const before = (await read(a)).body.session
+      const result = await control(b, 'previous', revision)
+      assert.equal(result.status, 403)
+      assert.deepEqual((await read(a)).body.session, before)
+    })
+
+    await t.test('Retour au morceau précédent', async () => {
+      const before = (await read(a)).body.session
+      assert.equal(before.currentIndex, 1)
+      const result = await control(a, 'previous', revision)
+      assert.equal(result.status, 200)
+      const current = result.body.session
+      assert.equal(current.currentIndex, 0)
+      assert.equal(current.items[0].title, 'Blue Horizon')
+      assert.equal(current.state, before.state)
+      assert.deepEqual(current.items, before.items)
+      assert.equal(current.revision, revision + 1)
+      assert.deepEqual((await read(a)).body.session, current)
+      revision = current.revision
+    })
+
+    await t.test('Retour avant le premier morceau refusé', async () => {
+      const before = (await read(a)).body.session
+      const result = await control(a, 'previous', revision)
+      assert.equal(result.status, 409)
+      assert.match(result.body.error, /Premier morceau atteint/)
+      assert.deepEqual((await read(a)).body.session, before)
+    })
+
+    await t.test('Morceau suivant après un retour en arrière', async () => {
+      const result = await control(a, 'next', revision)
+      assert.equal(result.status, 200)
+      const current = result.body.session
+      assert.equal(current.currentIndex, 1)
+      assert.equal(current.items[1].title, 'Summer Night')
+      assert.equal(current.revision, revision + 1)
+      revision = current.revision
     })
 
     await t.test('Ancienne révision rejetée', async () => {
@@ -276,8 +310,8 @@ test('Music Room - session musicale en direct', async (t) => {
 
       const current = (await read(a)).body.session
 
+      assert.equal(current.revision, revision + 1)
       revision = current.revision
-      assert.equal(revision, 5)
     })
 
     await t.test('Commande rejetée sans modification de session', async () => {

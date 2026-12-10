@@ -49,7 +49,7 @@ check:
 	$(MANAGER) check
 
 test:
-	bash scripts/validate-all.sh
+	PROVIDER="$(PROVIDER)" bash scripts/validate-all.sh
 
 dev:
 	$(MANAGER) dev
@@ -71,7 +71,7 @@ seed: migrate
 
 .PHONY: env
 env:
-	python3 scripts/setup-env.py
+	PROVIDER="$(PROVIDER)" $(PYTHON_CMD) scripts/setup-env.py
 
 .PHONY: db-ready
 

@@ -46,7 +46,8 @@
     "check": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "check:tests": "tsc --project tsconfig.tests.json --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "build": "expo export --platform web --output-dir dist/web && expo export --platform android --output-dir dist/android"
   },
   "private": true
 }

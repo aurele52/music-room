@@ -37,7 +37,7 @@ export async function sendAuthLink(
     });
   });
 
-  const webUrl = process.env.WEB_URL || 'http://localhost:3101';
+  const webUrl = process.env.WEB_URL || 'http://localhost:8081';
   const parameter = purpose === 'verify' ? 'verify' : 'reset';
   const link = `${webUrl}/?${parameter}=${token}`;
 
