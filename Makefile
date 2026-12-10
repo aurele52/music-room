@@ -14,7 +14,7 @@ install:
 	@docker compose version
 	@test "$$(pnpm --version)" = "$$(node -p 'require("./package.json").packageManager.split("@").pop()')" || { echo "Version pnpm incorrecte"; exit 1; }
 	@echo "===== Configuration ====="
-	python3 scripts/setup-env.py
+	$(MAKE) env
 	@echo "===== Dependances ====="
 	pnpm install --frozen-lockfile
 	@echo "===== Prisma ====="
@@ -28,7 +28,7 @@ install:
 
 reset:
 	@echo "ATTENTION : suppression des donnees Music Room"
-	python3 scripts/setup-env.py
+	$(MAKE) env
 	docker compose down --volumes --remove-orphans
 	rm -rf api/dist mobile/dist mobile/.expo .turbo
 	rm -f .dev-mails.jsonl api/.dev-mails.jsonl
@@ -98,3 +98,8 @@ lint:
 
 test:
 	bash scripts/validate-all.sh
+
+.PHONY: env
+
+env:
+	$(MAKE) env
