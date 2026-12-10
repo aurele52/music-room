@@ -67,7 +67,58 @@ echo "BASE PRINCIPALE : protegee"
 echo
 echo "===== POSTGRESQL ====="
 
-docker compose up -d db >/dev/null
+docker compose up -d db mailpit >/dev/null
+
+# Configuration SMTP isolee des tests.
+export SMTP_HOST=127.0.0.1
+export SMTP_PORT=1025
+
+echo "Attente de PostgreSQL..."
+
+DB_READY=0
+
+for i in $(seq 1 60); do
+    if docker compose exec -T db pg_isready \
+        -h 127.0.0.1 -U musicroom -d musicroom \
+        >/dev/null 2>&1; then
+        DB_READY=1
+        break
+    fi
+    sleep 1
+done
+
+if [ "$DB_READY" -ne 1 ]; then
+    echo "ERREUR : PostgreSQL indisponible"
+    exit 1
+fi
+
+echo "PostgreSQL OK"
+echo "Attente de Mailpit..."
+
+python3 - <<'SMTP'
+import smtplib
+import time
+
+deadline = time.monotonic() + 30
+
+while time.monotonic() < deadline:
+    try:
+        with smtplib.SMTP(
+            "127.0.0.1", 1025, timeout=2
+        ) as smtp:
+            code, _ = smtp.noop()
+
+            if code == 250:
+                print("SMTP Mailpit OK")
+                break
+    except (OSError, smtplib.SMTPException):
+        pass
+
+    time.sleep(1)
+else:
+    raise SystemExit("ERREUR : SMTP Mailpit indisponible")
+SMTP
+
 
 EXISTS="$(
     docker compose exec -T db \
@@ -136,6 +187,15 @@ trap cleanup EXIT
 
 # Les tests ne dependent pas du reseau Wikimedia.
 AUDIO_TEST_DIR="$(mktemp -d)"
+
+# Boite mail temporaire reservee aux tests.
+export MAIL_OUTBOX_FILE="$AUDIO_TEST_DIR/test-mails.jsonl"
+export TEST_OUTBOX_FILE="$MAIL_OUTBOX_FILE"
+
+touch "$MAIL_OUTBOX_FILE"
+chmod 600 "$MAIL_OUTBOX_FILE"
+
+
 export MUSIC_ROOM_EXTERNAL_AUDIO_DIR="$AUDIO_TEST_DIR"
 
 cp api/audio/blue-horizon.wav "$AUDIO_TEST_DIR/wikimedia-900000000001.wav"

@@ -1,4 +1,4 @@
-import { Platform } from 'react-native'
+import { Platform, TurboModuleRegistry } from 'react-native'
 import Constants from 'expo-constants'
 
 let configured = false
@@ -21,6 +21,19 @@ export async function getGoogleIdToken(): Promise<string> {
     throw new Error(
       'Connexion Google indisponible dans Expo Go. ' +
       'Utilise ton email ou installe la version Android de Music Room.'
+    )
+  }
+
+  // Protection du runtime Android de developpement.
+  // Ne pas importer le SDK si son module natif est absent.
+  if (
+    __DEV__ &&
+    Platform.OS === 'android' &&
+    !TurboModuleRegistry.get('RNGoogleSignin')
+  ) {
+    throw new Error(
+      'Google Sign-In indisponible dans cette version de developpement. ' +
+      'Utilise ton email ou installe un APK Android complet.'
     )
   }
 
