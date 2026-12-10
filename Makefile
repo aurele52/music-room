@@ -77,7 +77,7 @@ status:
 	pnpm db:status
 
 seed: migrate
-	cd api && node scripts/seed-users.mjs
+	cd api && node scripts/seed-users.mjs && node scripts/seed-beacon.mjs
 
 api:
 	pnpm dev:api
