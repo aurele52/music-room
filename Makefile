@@ -101,5 +101,10 @@ test:
 
 .PHONY: env
 
+.PHONY: env
+
 env:
-	PROVIDER="$(PROVIDER)" $(PYTHON_CMD) scripts/setup-env.py
+	cp ~/env-music/envroot ./.env
+	cp ~/env-music/envapi ./api/.env
+	cp ~/env-music/envmobile ./mobile/.env
+	chmod 600 .env api/.env mobile/.env
