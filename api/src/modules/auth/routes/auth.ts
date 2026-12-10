@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { createSession } from '../services/session.js';
 import { rateLimit } from 'express-rate-limit';
-import { prisma } from '../db.js';
+import { prisma } from '../../../shared/db.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { hashToken, sendAuthLink } from '../services/mail.js';
 import type { TokenPurpose } from '../services/mail.js';

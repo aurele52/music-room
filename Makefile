@@ -65,7 +65,6 @@ mail-down:
 lint:
 	$(MANAGER) --filter music-room-mobile lint
 
-<<<<<<< HEAD
 .PHONY: seed
 seed: migrate
 	cd api && node scripts/seed-users.mjs
@@ -94,7 +93,6 @@ TAILSCALE_VERSION ?= 1.106.4
 
 install_tailscale:
 	bash scripts/portable-tailscale.sh install "$(TAILSCALE_VERSION)"
-=======
 
 rule_new:
 	cd mobile && npx expo prebuild --platform android
@@ -102,4 +100,3 @@ rule_new:
 gradle_it: 
 	cd mobile/android &&  ./gradlew assembleDebug
 	# ouputs there mobile/android/app/build/outputs/apk/debug/app-debug.apk
->>>>>>> frat

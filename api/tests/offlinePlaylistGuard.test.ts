@@ -5,7 +5,7 @@ import {
   parseOfflineGuard,
   assertOfflineGuard,
   OfflineGuardError
-} from '../src/services/offlinePlaylistGuard.js'
+} from '../src/modules/events/playlists/offlinePlaylistGuard.js'
 
 const eventId =
   '00112233-4455-4677-8899-aabbccddee01'

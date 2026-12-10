@@ -1,6 +1,6 @@
 import type { Server } from 'socket.io'
 import { prisma } from './db.js'
-import { resolveAuthenticatedUser } from './services/authenticatedUser.js'
+import { resolveAuthenticatedUser } from '../modules/auth/services/authenticatedUser.js'
 
 let realtime: Server | null = null
 

@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { prisma } from '../db.js';
-import { requireAuth } from '../middleware/requireAuth.js';
+import { prisma } from '../../../shared/db.js';
+import { requireAuth } from '../../auth/middleware/requireAuth.js';
 import { validateMusicPreferences } from '../services/musicPreferences.js';
 
 export const profileRouter = Router();

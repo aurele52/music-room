@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { appendFile } from 'node:fs/promises';
 import nodemailer from 'nodemailer';
-import { prisma } from '../db.js';
+import { prisma } from '../../../shared/db.js';
 
 export type TokenPurpose = 'verify' | 'reset';
 

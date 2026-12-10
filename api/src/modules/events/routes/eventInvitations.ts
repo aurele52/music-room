@@ -1,13 +1,13 @@
-import { friendshipPair as pair } from '../services/friendshipPair.js'
+import { friendshipPair as pair } from '../../friends/friendshipPair.js'
 import { isUuid as validId } from '@music-room/shared'
 import { Router } from 'express'
 import { Prisma } from '@prisma/client'
-import { prisma } from '../db.js'
-import { requireAuth } from '../middleware/requireAuth.js'
+import { prisma } from '../../../shared/db.js'
+import { requireAuth } from '../../auth/middleware/requireAuth.js'
 import {
   refreshEventAccess,
   notifyEventParticipantsChanged
-} from '../realtime.js'
+} from '../../../shared/realtime.js'
 
 export const eventInvitationsRouter = Router()
 

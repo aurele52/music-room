@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
-import { createSession } from '../dist/services/session.js'
+import { createSession } from '../dist/modules/auth/services/session.js'
 
 // Ce test cree un compte et une association fictive uniquement en base isolee.
 // Aucun appel a Google ni envoi de mail.

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
-import { checkGoogleLink } from '../dist/services/googleLinkPolicy.js';
+import { checkGoogleLink } from '../dist/modules/auth/services/googleLinkPolicy.js';
 
 test('Google - règles de liaison', async (t) => {
   await t.test('Même email autorisé', () => {

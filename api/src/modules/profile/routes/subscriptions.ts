@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { prisma } from '../db.js'
-import { requireAuth } from '../middleware/requireAuth.js'
+import { prisma } from '../../../shared/db.js'
+import { requireAuth } from '../../auth/middleware/requireAuth.js'
 
 export const subscriptionsRouter = Router()
 

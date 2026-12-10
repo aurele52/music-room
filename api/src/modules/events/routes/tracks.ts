@@ -3,16 +3,16 @@ import type { RequestHandler } from 'express'
 import { Router } from 'express'
 import {
   CatalogError, selectCatalogTrack, rememberCatalogTrack
-} from '../services/externalAudio.js'
+} from '../../catalog/services/externalAudio.js'
 import {
   isVoteTimeAllowed,
   isVoteLocationAllowed,
   needsVoteLocation
-} from '../services/voteRestrictions.js'
+} from '../policies/voteRestrictions.js'
 import { Prisma } from '@prisma/client'
-import { prisma } from '../db.js'
-import { requireAuth } from '../middleware/requireAuth.js'
-import { notifyTracksChanged } from '../realtime.js'
+import { prisma } from '../../../shared/db.js'
+import { requireAuth } from '../../auth/middleware/requireAuth.js'
+import { notifyTracksChanged } from '../../../shared/realtime.js'
 import { lockEventMusic } from '../services/eventMusicLock.js'
 
 

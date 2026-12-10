@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isRecentSession } from '../dist/services/session.js';
+import { isRecentSession } from '../dist/modules/auth/services/session.js';
 
 test('Sécurité - authentification récente', async (t) => {
   const now = 2_000_000_000;

@@ -5,21 +5,21 @@ import { isUuid as validId } from '@music-room/shared'
 import { MAX_PLAYLISTS, MAX_PLAYLIST_ITEMS as MAX_ITEMS } from '@music-room/shared'
 import {
   CatalogError, selectCatalogTrack, rememberCatalogTrack
-} from '../services/externalAudio.js'
+} from '../../catalog/services/externalAudio.js'
 import {
   parseOfflineGuard,
   assertOfflineGuard,
   OfflineGuardError,
   type OfflineGuard
-} from '../services/offlinePlaylistGuard.js'
+} from './offlinePlaylistGuard.js'
 import { Router } from 'express'
 import type { Prisma } from '@prisma/client'
-import { prisma } from '../db.js'
-import { requireAuth } from '../middleware/requireAuth.js'
+import { prisma } from '../../../shared/db.js'
+import { requireAuth } from '../../auth/middleware/requireAuth.js'
 import {
   notifyPlaylistsChanged,
   notifySessionChanged
-} from '../realtime.js'
+} from '../../../shared/realtime.js'
 import { lockEventMusic } from '../services/eventMusicLock.js'
 
 export const playlistsRouter = Router()

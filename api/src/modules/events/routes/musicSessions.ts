@@ -3,10 +3,10 @@ import { isUuid as validId } from '@music-room/shared'
 import { Router } from 'express'
 import type { Prisma } from '@prisma/client'
 import { lockEventMusic } from '../services/eventMusicLock.js'
-import { requireAuth } from '../middleware/requireAuth.js'
-import { notifySessionChanged } from '../realtime.js'
-import { lookupTrack } from '../services/externalAudio.js'
-import { sessionAudioUrl } from '../services/audioAccess.js'
+import { requireAuth } from '../../auth/middleware/requireAuth.js'
+import { notifySessionChanged } from '../../../shared/realtime.js'
+import { lookupTrack } from '../../catalog/services/externalAudio.js'
+import { sessionAudioUrl } from '../../catalog/audio/audioAccess.js'
 
 export const musicSessionsRouter = Router()
 musicSessionsRouter.use(requireAuth)

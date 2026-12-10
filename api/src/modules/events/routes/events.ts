@@ -1,13 +1,13 @@
 import { hasAsciiControlCharacters } from '@music-room/shared'
 import { Router } from 'express'
 import { Prisma } from '@prisma/client'
-import { prisma } from '../db.js'
+import { prisma } from '../../../shared/db.js'
 import {
   notifyEventsChanged,
   notifyPublicEventsChanged,
   reconcileEventSocketAccess
-} from '../realtime.js'
-import { requireAuth } from '../middleware/requireAuth.js'
+} from '../../../shared/realtime.js'
+import { requireAuth } from '../../auth/middleware/requireAuth.js'
 import { validateEvent } from '../services/eventValidation.js'
 
 export const eventsRouter = Router()

@@ -1,4 +1,4 @@
-import { prisma } from '../db.js'
+import { prisma } from '../../../shared/db.js'
 import { verifySession } from './session.js'
 
 // Verification commune aux transports HTTP et Socket.IO.

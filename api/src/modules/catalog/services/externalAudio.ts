@@ -7,7 +7,7 @@ import type { Response } from 'express'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { resolve } from 'node:path'
-import { prisma } from '../db.js'
+import { prisma } from '../../../shared/db.js'
 import {
   externalAudioFiles,
   findCatalogTrack,

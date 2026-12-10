@@ -8,8 +8,8 @@ import {
   CatalogError, searchExternalTracks
 } from '../services/externalAudio.js'
 import { Router } from 'express'
-import { requireAuth } from '../middleware/requireAuth.js'
-import { prisma } from '../db.js'
+import { requireAuth } from '../../auth/middleware/requireAuth.js'
+import { prisma } from '../../../shared/db.js'
 import { availableCatalog } from '../services/musicCatalog.js'
 
 export { musicCatalog } from '../services/musicCatalog.js'

@@ -5,7 +5,7 @@ import { rateLimit } from 'express-rate-limit';
 import { createSession } from '../services/session.js';
 import { checkGoogleLink } from '../services/googleLinkPolicy.js';
 import bcrypt from 'bcryptjs';
-import { prisma } from '../db.js';
+import { prisma } from '../../../shared/db.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { requireRecentAuth } from '../middleware/requireRecentAuth.js';
 

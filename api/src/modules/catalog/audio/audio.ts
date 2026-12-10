@@ -1,20 +1,20 @@
 import { Router } from 'express'
 import { fileURLToPath } from 'node:url'
-import { prisma } from '../db.js'
+import { prisma } from '../../../shared/db.js'
 import {
   lookupCatalogId, streamExternalAudio
 } from '../services/externalAudio.js'
 import {
   resolveAuthenticatedUser
-} from '../services/authenticatedUser.js'
+} from '../../auth/services/authenticatedUser.js'
 import {
   validAudioSignature
-} from '../services/audioAccess.js'
+} from './audioAccess.js'
 
 export const audioRouter = Router()
 
 const audioRoot = fileURLToPath(
-  new URL('../../audio/', import.meta.url)
+  new URL('../../../../audio/', import.meta.url)
 )
 
 import { UUID_PATTERN as uuid } from '@music-room/shared'

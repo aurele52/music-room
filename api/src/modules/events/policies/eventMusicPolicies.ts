@@ -1,12 +1,12 @@
 import { Router } from 'express'
-import { prisma } from '../db.js'
-import { requireAuth } from '../middleware/requireAuth.js'
-import { parseVoteRestrictions } from '../services/voteRestrictions.js'
+import { prisma } from '../../../shared/db.js'
+import { requireAuth } from '../../auth/middleware/requireAuth.js'
+import { parseVoteRestrictions } from './voteRestrictions.js'
 import { lockEventMusic } from '../services/eventMusicLock.js'
 import {
   notifyTracksChanged,
   notifyPlaylistsChanged
-} from '../realtime.js'
+} from '../../../shared/realtime.js'
 
 export const eventMusicPoliciesRouter = Router()
 eventMusicPoliciesRouter.use(requireAuth)

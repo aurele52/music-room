@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { prisma } from '../db.js'
+import { prisma } from '../../../shared/db.js'
 
 export function musicTransaction<T>(
   operation: (tx: Prisma.TransactionClient) => Promise<T>

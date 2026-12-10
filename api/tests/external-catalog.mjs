@@ -18,7 +18,7 @@ process.loadEnvFile('.env')
 
 test('Recherche Wikimedia dynamique et filtrage', async t => {
   const { searchExternalTracks } = await import(
-    '../src/services/externalAudio.ts'
+    '../src/modules/catalog/services/externalAudio.ts'
   )
 
   function page(id, title, mime, license, url) {

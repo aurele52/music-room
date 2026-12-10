@@ -67,7 +67,7 @@ export function buildEventPayload(
   }
 
   // Aligner les caractères interdits sur
-  // api/src/services/eventValidation.ts :
+  // api/src/modules/events/services/eventValidation.ts :
   // contrôles ASCII sauf retour à la ligne (LF).
   if (
     hasEventControlCharacters(title) ||

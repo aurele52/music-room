@@ -21,7 +21,7 @@ test('Aucune émission après révocation des salons', async t => {
     notifyTracksChanged,
     notifyPlaylistsChanged,
     notifySessionChanged
-  } = await import('../src/realtime.ts')
+  } = await import('../src/shared/realtime.ts')
 
   const prisma = new PrismaClient()
   const http = createServer()

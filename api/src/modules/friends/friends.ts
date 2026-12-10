@@ -1,10 +1,10 @@
-import { friendshipPair as pair } from '../services/friendshipPair.js'
+import { friendshipPair as pair } from './friendshipPair.js'
 import { isUuid as validId } from '@music-room/shared'
 import { Router } from 'express';
 import { Prisma } from '@prisma/client';
-import { prisma } from '../db.js';
-import { requireAuth } from '../middleware/requireAuth.js';
-import { notifyFriendsChanged } from '../realtime.js';
+import { prisma } from '../../shared/db.js';
+import { requireAuth } from '../auth/middleware/requireAuth.js';
+import { notifyFriendsChanged } from '../../shared/realtime.js';
 
 export const friendsRouter = Router();
 
