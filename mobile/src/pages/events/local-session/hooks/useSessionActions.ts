@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { isCurrentSessionToken } from '../../../../session/SessionProvider'
 import { Alert } from '../../../../ui/platformAlert'
 import { errorMessage } from '../../../../shared/api/api'
 import {
@@ -22,22 +24,25 @@ export function useSessionActions(source: SessionData) {
     load
   } = source
 
+  const operationLock = useRef(false)
+
   async function perform(
     operation: () => Promise<unknown>,
     successMessage: string
   ) {
     if (
-      busy ||
+      operationLock.current || busy ||
       loading ||
       !data?.canControl ||
-      !screenActive.current
+      !screenActive.current || !isCurrentSessionToken(token)
     ) return
 
     const scope = operationFence.capture()
     const current = () =>
-      screenActive.current &&
+      screenActive.current && isCurrentSessionToken(token) &&
       operationFence.isCurrent(scope)
 
+    operationLock.current = true
     setBusy(true)
     setError('')
     setMessage('')
@@ -67,6 +72,7 @@ export function useSessionActions(source: SessionData) {
         setError(errorMessage(failure))
       }
     } finally {
+      operationLock.current = false
       if (current()) setBusy(false)
     }
   }
@@ -74,16 +80,16 @@ export function useSessionActions(source: SessionData) {
   function start(playlistId?: string) {
     if (
       !data?.canControl ||
-      busy ||
+      operationLock.current || busy ||
       loading ||
-      !screenActive.current
+      !screenActive.current || !isCurrentSessionToken(token)
     ) return
 
     const scope = operationFence.capture()
 
     const execute = () => {
       if (
-        !screenActive.current ||
+        !screenActive.current || !isCurrentSessionToken(token) ||
         !operationFence.isCurrent(scope)
       ) return
 
@@ -118,9 +124,9 @@ export function useSessionActions(source: SessionData) {
     if (
       !current ||
       !data?.canControl ||
-      busy ||
+      operationLock.current || busy ||
       loading ||
-      !screenActive.current ||
+      !screenActive.current || !isCurrentSessionToken(token) ||
       current.state === 'STOPPED'
     ) return false
 

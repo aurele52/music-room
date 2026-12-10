@@ -2,8 +2,8 @@ import { currentSessionTrack } from '../../lib/musicSessions'
 import { useSessionData } from './useSessionData'
 import { useSessionActions } from './useSessionActions'
 
-export function useLiveSession() {
-  const source = useSessionData()
+export function useLiveSession(eventId: string, token: string) {
+  const source = useSessionData(eventId, token)
   const actions = useSessionActions(source)
 
   const { data, loading, busy } = source

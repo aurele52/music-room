@@ -1,4 +1,5 @@
-import { useLocalSearchParams } from 'expo-router'
+import { Redirect, useLocalSearchParams } from 'expo-router'
+import { isUuid } from '@music-room/shared'
 import { useSession } from '../../session/SessionProvider'
 import { accessScopeKey } from './lib/accessScope'
 import { Authenticated } from '../../session/Authenticated'
@@ -29,6 +30,11 @@ function BoundDetailContent() {
 }
 
 export default function EventDetail() {
+  const { session } = useSession()
+  const { id } = useLocalSearchParams<{ id: string }>()
+  if (session.status === 'guest' && typeof id === 'string' && isUuid(id)) {
+    return <Redirect href={{ pathname: '/event/access', params: { id } }} />
+  }
   return (
     <Authenticated>
       <BoundDetailContent />

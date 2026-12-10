@@ -4,6 +4,7 @@ import { Action, Notice } from '../../../ui/Controls'
 import { theme } from '../../../ui/theme'
 import type { EventDetailState } from '../hooks/useEventDetail'
 import EventInformation from './EventInformation'
+import EventShare from '../sharing/EventShare'
 import EventOrganizerActions from './EventOrganizerActions'
 import EventMusicServices from './EventMusicServices'
 import { EventParticipation } from './EventParticipation'
@@ -45,6 +46,7 @@ export default function EventDetailContent({
 
 
           <EventInformation event={event} />
+          <EventShare eventId={event.id} />
 
           <EventOrganizerActions state={state} />
 

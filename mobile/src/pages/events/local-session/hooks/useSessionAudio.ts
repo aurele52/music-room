@@ -2,14 +2,16 @@ import {
   advanceAudioCompletion,
   type AudioCompletion
 } from '../lib/audioCompletion'
+import { createPlaybackStore } from '../lib/playbackStore'
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
-  useState
+  useState,
+  useSyncExternalStore
 } from 'react'
 import { AppState } from 'react-native'
-import { useFocusEffect } from 'expo-router'
 import {
   useAudioPlayer,
   useAudioPlayerStatus
@@ -34,7 +36,11 @@ export function useSessionAudio({
 
   const active = useRef(false)
   const completion = useRef<AudioCompletion>('idle')
-  const [error, setError] = useState('')
+  // Errors originate from the external audio player, not from navigation.
+  const [errors] = useState(() => createPlaybackStore<string>())
+  const error = useSyncExternalStore(
+    errors.subscribe, errors.getSnapshot, errors.getSnapshot
+  ) ?? ''
 
   const update = useCallback(() => {
     try {
@@ -48,38 +54,32 @@ export function useSessionAudio({
         player.pause()
       }
 
-      setError('')
+      errors.publish('')
     } catch (failure) {
-      setError(
+      errors.publish(
         failure instanceof Error
           ? failure.message
           : 'Commande audio impossible.'
       )
     }
-  }, [player, playing])
+  }, [player, playing, errors])
 
-  useFocusEffect(useCallback(() => {
+  // One audio object per track, independent of the currently displayed route.
+  useLayoutEffect(() => {
     active.current = true
-    update()
-
-    const subscription = AppState.addEventListener(
-      'change',
-      update
-    )
-
     return () => {
       active.current = false
-      subscription.remove()
-      player.pause()
+      // expo-audio releases the player on unmount; pause may race that release.
+      try { player.pause() } catch { /* already released */ }
     }
-  }, [player, update]))
+  }, [player])
 
-  // Retenter la lecture lorsque le fichier devient disponible.
+  // Synchronize the external player on mount, play/pause, and load completion.
   useEffect(() => {
-    if (active.current && status.isLoaded) {
-      update()
-    }
-  }, [status.isLoaded, update])
+    update()
+    const subscription = AppState.addEventListener('change', update)
+    return () => subscription.remove()
+  }, [update, status.isLoaded])
 
   useEffect(() => {
     const focused =

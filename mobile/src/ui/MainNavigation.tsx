@@ -14,7 +14,7 @@ const tabs = [
 ] as const
 
 export function showsMainNavigation(path: string) {
-  return !['/', '/login', '/register'].includes(path)
+  return !['/', '/login', '/register', '/auth-link'].includes(path)
 }
 
 export default function MainNavigation() {

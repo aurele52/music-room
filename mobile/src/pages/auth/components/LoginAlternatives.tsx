@@ -4,8 +4,8 @@ import { Action, Notice } from '../../../ui/Controls'
 import type { LoginState } from '../hooks/useLogin'
 
 export default function LoginAlternatives({
-  state
-}: { state: LoginState }) {
+  state, returnEventId
+}: { state: LoginState; returnEventId?: string }) {
   const {
     busy,
     message,
@@ -27,7 +27,9 @@ export default function LoginAlternatives({
         label="Créer un compte"
         disabled={busy}
         secondary
-        onPress={() => router.push('/register')}
+        onPress={() => router.push(returnEventId
+          ? { pathname: '/register', params: { event: returnEventId } }
+          : '/register')}
       />
       <Action
         label="Mot de passe oublié"

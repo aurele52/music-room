@@ -6,7 +6,7 @@ import { useLogin } from './hooks/useLogin'
 import LoginForm from './components/LoginForm'
 import LoginAlternatives from './components/LoginAlternatives'
 
-export default function Login() {
+export default function Login({ returnEventId }: { returnEventId?: string } = {}) {
   const state = useLogin()
   const { session } = state
 
@@ -23,7 +23,9 @@ export default function Login() {
   }
 
   if (session.status === 'authenticated') {
-    return <Redirect href="/home" />
+    return <Redirect href={returnEventId
+      ? { pathname: '/event/access', params: { id: returnEventId } }
+      : "/home"} />
   }
 
 
@@ -33,7 +35,7 @@ export default function Login() {
       subtitle="Retrouve tes événements et ta musique."
     >
       <LoginForm state={state} />
-      <LoginAlternatives state={state} />
+      <LoginAlternatives state={state} returnEventId={returnEventId} />
       <ServerSettings />
     </Screen>
   )

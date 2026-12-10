@@ -44,7 +44,8 @@
       "react-native-ble-plx",
       "expo-sqlite",
       "expo-audio",
-      "expo-asset"
+      "expo-asset",
+      "expo-status-bar"
     ],
     "scheme": "musicroom",
     "experiments": {
@@ -60,6 +61,6 @@
         "projectId": "e437f3ce-5ef8-4c0e-916a-2ff1f7a2a1b5"
       }
     },
-    "owner": "aurele052"
+    "owner": "aurele052s-team"
   }
 }

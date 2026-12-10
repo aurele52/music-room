@@ -1,3 +1,4 @@
+import { PlaybackProvider } from '../pages/events/local-session/PlaybackProvider'
 import { nativeOfflineEnabled } from '../shared/platform/capabilities'
 import GoogleProvider from '../session/components/GoogleProvider'
 import CatalogLibrarySync from '../shared/catalog/CatalogLibrarySync'
@@ -16,14 +17,16 @@ export default function RootLayout() {
   return (
     <GoogleProvider>
       <SessionProvider>
-        <StatusBar style="light" />
-        <View style={{ flex: 1, backgroundColor: theme.background }}>
-          <Stack screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: theme.background }
-          }} />
-          <MainNavigation />
-        </View>
+        <PlaybackProvider>
+          <StatusBar style="light" />
+          <View style={{ flex: 1, backgroundColor: theme.background }}>
+            <Stack screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: theme.background }
+            }} />
+            <MainNavigation />
+          </View>
+        </PlaybackProvider>
         {nativeOfflineEnabled ? <CatalogLibrarySync /> : null}
         <NearbyEvents />
         <KnownDeviceRegistration />

@@ -1,10 +1,6 @@
 import { AppState } from 'react-native'
-import { useCallback, useRef, useState } from 'react'
-import {
-  useFocusEffect,
-  useLocalSearchParams
-} from 'expo-router'
-import { useSession } from '../../../../session/SessionProvider'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { isCurrentSessionToken } from '../../../../session/SessionProvider'
 import { errorMessage } from '../../../../shared/api/api'
 import { createAsyncFence } from '../../../../shared/utils/asyncFence'
 import { subscribeForegroundRefresh } from '../../lib/foregroundRefresh'
@@ -14,17 +10,7 @@ import {
   type MusicSessionListing
 } from '../../lib/musicSessions'
 
-export function useSessionData() {
-  const { eventId: rawId } = useLocalSearchParams<{
-    eventId: string
-  }>()
-
-  const eventId = typeof rawId === 'string' ? rawId : ''
-
-  const { session: account } = useSession()
-  const token = account.status === 'authenticated'
-    ? account.token
-    : ''
+export function useSessionData(eventId: string, token: string) {
 
   const [data, setData] = useState<MusicSessionListing | null>(null)
   const [loading, setLoading] = useState(true)
@@ -32,19 +18,20 @@ export function useSessionData() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  const requestGeneration = useRef(0)
+  const [requestFence] = useState(createAsyncFence)
   const screenActive = useRef(false)
   const [operationFence] = useState(createAsyncFence)
 
   const load = useCallback(async (
     active: () => boolean = () => true
   ): Promise<boolean> => {
-    if (!token || !eventId) return false
+    if (!token || !eventId || !isCurrentSessionToken(token)) return false
 
-    const generation = ++requestGeneration.current
+    requestFence.invalidate()
+    const generation = requestFence.capture()
     const current = () =>
-      active() &&
-      generation === requestGeneration.current
+      active() && isCurrentSessionToken(token) &&
+      requestFence.isCurrent(generation)
 
     setLoading(true)
 
@@ -67,14 +54,18 @@ export function useSessionData() {
     } finally {
       if (current()) setLoading(false)
     }
-  }, [eventId, token])
+  }, [eventId, token, requestFence])
 
-  useFocusEffect(useCallback(() => {
+  // The runtime is mounted above the router; navigation does not cancel it.
+  useEffect(() => {
     let active = true
     screenActive.current = true
-    setBusy(false)
-
-    void load(() => active)
+    // A runtime is keyed by account and event, so busy starts false.
+    // Defer the initial GET until subscriptions are installed; a StrictMode
+    // setup immediately followed by cleanup must not start a stale request.
+    void Promise.resolve().then(() => {
+      if (active) return load(() => active)
+    })
 
     // Rattrapage HTTP après une mise en veille.
     const stopForeground = subscribeForegroundRefresh(
@@ -83,6 +74,11 @@ export function useSessionData() {
         if (active) void load(() => active)
       }
     )
+
+    // Rattrapage si le socket manque une révocation ou la fin de l'événement.
+    const refreshTimer = setInterval(() => {
+      if (active && AppState.currentState === 'active') void load(() => active)
+    }, 15000)
 
     // Même canal que le dashboard web.
     const unsubscribe = token && eventId
@@ -98,7 +94,7 @@ export function useSessionData() {
               if (!active) return
 
               // Masquer immédiatement l'ancien état privé.
-              requestGeneration.current++
+              requestFence.invalidate()
               operationFence.invalidate()
               setBusy(false)
               setData(null)
@@ -115,12 +111,13 @@ export function useSessionData() {
     return () => {
       active = false
       screenActive.current = false
-      requestGeneration.current++
+      requestFence.invalidate()
       operationFence.invalidate()
+      clearInterval(refreshTimer)
       stopForeground()
       unsubscribe()
     }
-  }, [load, token, eventId, operationFence]))
+  }, [load, token, eventId, operationFence, requestFence])
 
 
   return {
