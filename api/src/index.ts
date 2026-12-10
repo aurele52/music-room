@@ -23,6 +23,9 @@ import { eventInvitationsRouter } from './modules/events/routes/eventInvitations
 import { eventMusicPoliciesRouter } from './modules/events/policies/eventMusicPolicies.js';
 
 const app = express();
+
+// Trust local reverse proxies (Tailscale Serve).
+app.set("trust proxy", "loopback");
 const server = createServer(app);
 const io = new Server(server);
 
