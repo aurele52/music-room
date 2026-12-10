@@ -1,37 +1,26 @@
-
-# export ANDROID_SDK_HOME="$HOME/sgoinfre/android"
-# export ANDROID_SDK_ROOT="$HOME/sgoinfre/android"
-# export ANDROID_HOME="$HOME/sgoinfre/android"
-# export GRADLE_USER_HOME="$HOME/sgoinfre/gradle"
-
 #!/bin/sh
 
-export DIRECTORY="/sgoinfre/goinfre/Perso/$(whoami)/android_studio_homes"
+USER_NAME="$(whoami)"
+export SGOINFRE_BASE="/sgoinfre/goinfre/Perso/$USER_NAME"
+export STUDIO_HOME_DIR="$SGOINFRE_BASE/android_studio_homes"
 
-#lsof +D android-studio
+mkdir -p \
+  "$STUDIO_HOME_DIR/android_sdk" \
+  "$STUDIO_HOME_DIR/home" \
+  "$STUDIO_HOME_DIR/gradle" \
+  "$STUDIO_HOME_DIR/android-avd" \
+  "/var/tmp/pnpm"
 
-# DIRECTORY="/var/tmp/android_studio"
+export ANDROID_SDK_ROOT="$STUDIO_HOME_DIR/android_sdk"
+export ANDROID_HOME="$ANDROID_SDK_ROOT"
+export ANDROID_SDK_HOME="$STUDIO_HOME_DIR/home"
+export GRADLE_USER_HOME="$STUDIO_HOME_DIR/gradle"
+export ANDROID_AVD_HOME="$STUDIO_HOME_DIR/android-avd"
+export PNPM_HOME="/var/tmp/pnpm"
 
-mkdir -p "$DIRECTORY/android_sdk" "$DIRECTORY/home" "$DIRECTORY/gradle" "$DIRECTORY/android-avd"
-cd "$DIRECTORY"
-
-# '/var/tmp/android_studio'
-export ANDROID_SDK_HOME="$DIRECTORY/android_sdk"
-# export ANDROID_SDK_ROOT="/sgoinfre/goinfre/Perso/$(whoami)/android-studio"
+export PATH="$PNPM_HOME:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 
 
-export ANDROID_SDK_ROOT="/sgoinfre/goinfre/Perso/$(whoami)/android-studio/"
 
-export ANDROID_HOME="$DIRECTORY/"
-export GRADLE_USER_HOME="$DIRECTORY/gradle"
-export ANDROID_AVD_HOME="$DIRECTORY/android-avd"
-
-# Pour ceux qui souhaitent utiliser android studio sur les pc de l'ecole sans utiliser leur telephone:
-
-# faire l'installation dans le goinfre (~/goinfre/Android)
-# faire un symlink pour installer les images dans le goinfre (ln -s goinfre/.android .android)
-# desactiver vulkan
-# 
-# Vulkan = off
-# GLDirectMem = on
-# dans ~/goinfre/.android/advancedFeatures.ini
+# sh-5.3$ export ANDROID_HOME=/sgoinfre/goinfre/Perso/fratardi/android-studio
+# export ANDROID_SDK_ROOT="$ANDROID_HOME"

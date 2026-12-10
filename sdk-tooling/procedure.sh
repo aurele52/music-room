@@ -11,6 +11,8 @@ export DIRECTORY="/sgoinfre/goinfre/Perso/$(whoami)/android_studio_homes"
 
 # DIRECTORY="/var/tmp/android_studio"
 
+
+
 mkdir -p "$DIRECTORY/android_sdk" 
 mkdir -p "$DIRECTORY/home"
 mkdir -p "$DIRECTORY/gradle" 
