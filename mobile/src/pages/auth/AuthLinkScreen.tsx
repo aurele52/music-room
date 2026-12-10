@@ -1,3 +1,4 @@
+import ServerSettings from '../../session/components/ServerSettings'
 import { useFocusEffect, useLocalSearchParams, router } from 'expo-router'
 import { useCallback, useRef, useState } from 'react'
 import { useSession } from '../../session/SessionProvider'
@@ -87,6 +88,7 @@ function AuthLinkForm({ kind, token }: {
             disabled={busy || session.status === 'loading'} onPress={() => { void submit() }} />
         </>
       )}
+      <ServerSettings />
     </Screen>
   )
 }
@@ -96,6 +98,7 @@ export default function AuthLinkScreen() {
   if ((kind !== 'verify' && kind !== 'reset') || !validAuthToken(token)) {
     return <Screen title="Lien invalide"><Notice error>Ce lien est invalide.</Notice>
       <Action label="Connexion" onPress={() => router.replace('/login')} />
+      <ServerSettings />
     </Screen>
   }
   return <AuthLinkForm key={`${kind}:${token}`} kind={kind} token={token} />

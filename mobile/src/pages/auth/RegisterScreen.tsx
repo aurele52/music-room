@@ -1,3 +1,4 @@
+import ServerSettings from '../../session/components/ServerSettings'
 import GoogleAction from '../../session/components/GoogleAction'
 import { Redirect, useLocalSearchParams, router } from 'expo-router'
 import { isUuid } from '@music-room/shared'
@@ -31,6 +32,7 @@ export default function Register() {
         onNativePress={() => { void state.connectGoogle() }}
         onCredential={credential => { void state.connectGoogle(credential) }}
         onError={state.googleError} />
+      <ServerSettings />
     </Screen>
   )
 }

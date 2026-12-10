@@ -36,7 +36,13 @@ reset:
 	@echo "===== RESET TERMINE ====="
 
 clean:
-	docker compose down --remove-orphans
+	@flock -n /tmp/music-room-benchmark.lock bash -ec '\
+		$(MAKE) db-ready; \
+		docker compose exec -T db psql \
+			-v ON_ERROR_STOP=1 \
+			-U musicroom -d postgres \
+			-c "DROP DATABASE IF EXISTS musicroom_benchmark WITH (FORCE);"; \
+		docker compose down --remove-orphans'
 	rm -rf api/dist mobile/dist mobile/.expo .turbo
 	@echo "===== NETTOYAGE TERMINE ====="
 
